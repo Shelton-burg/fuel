@@ -9,6 +9,8 @@ const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const slotQS = () => (typeof window !== 'undefined' && window.__syncSlot ? `?slot=${window.__syncSlot}` : '');
 
+import { isNetworkError } from './offlineauth.js';
+
 export function genSyncKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
   const chars = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
@@ -73,19 +75,25 @@ export async function decryptState(envStr, key) {
 
 export async function pushBackup(stateObj, key) {
   const blob = await encryptState(stateObj, key);
-  const r = await fetch('/api/sync/blob' + slotQS(), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ blob, keyHash: await keyHash(key) }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) {
-    const err = new Error(j.message || 'Backup failed — try again in a minute.');
-    err.code = j.error || 'sync_failed';
-    throw err;
+  try {
+    const r = await fetch('/api/sync/blob' + slotQS(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blob, keyHash: await keyHash(key) }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) {
+      const err = new Error(j.message || 'Backup failed — try again in a minute.');
+      err.code = j.error || 'sync_failed';
+      throw err;
+    }
+    setMeta({ last: Date.now(), err: null, pending: false });
+    return j;
+  } catch (e) {
+    // no signal: remember a push is owed — the app flushes on reconnect
+    if (isNetworkError(e)) setMeta({ pending: true, err: 'offline' });
+    throw e;
   }
-  setMeta({ last: Date.now(), err: null });
-  return j;
 }
 
 export async function pullBackup(key) {

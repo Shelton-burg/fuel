@@ -11,6 +11,7 @@
 // window.__autoBakSlot = 'qa' routes tests to a throwaway slot.
 
 import { hasAnyData, adoptState } from './store.js';
+import { isNetworkError } from './offlineauth.js';
 
 const MIRROR_DB = 'fuel-mirror';
 const MIRROR_STORE = 'kv';
@@ -107,10 +108,11 @@ export async function pushNow(state = getState(), opts = {}) {
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.message || 'Backup failed');
-    setMeta({ last: Date.now(), err: null });
+    setMeta({ last: Date.now(), err: null, pending: false });
     return { ok: true, updatedAt: j.updatedAt };
   } catch (e) {
-    setMeta({ err: e.message || 'offline' });
+    // no signal: remember a push is owed — app.js flushes on reconnect
+    setMeta({ err: e.message || 'offline', pending: isNetworkError(e) ? true : false });
     return { ok: false, error: e.message };
   } finally {
     pushing = false;

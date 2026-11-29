@@ -6,6 +6,8 @@ import * as CH from './charts.js';
 import * as SY from './sync.js';
 import { dayIdFor, PROGRAMS, PROGRAM_LIST, EX_LIB, exGroup } from './programs.js';
 import * as ABK from './autobak.js';
+import * as NET from './net.js';
+import { savePinCache, pinRecord } from './offlineauth.js';
 import { FUEL_RECIPES } from './recipes.js';
 import { fireEvent } from './analytics.js';
 import { calcCalories, macroSplit, ACTIVITY_MULT, ACTIVITY_LABELS } from './calcalc.js';
@@ -46,7 +48,7 @@ let fastSelPreset = '16:8';
 let fastTimer = null;
 let foodCat = 'all'; // v59 — food section category filter
 
-const APP_BUILD = 'v70';
+const APP_BUILD = 'v71';
 
 /* ── FUEL Pro entitlement (v67) ─────────────────────────────────────────
    plan arrives on /api/auth/me + the login/register responses
@@ -80,10 +82,37 @@ ABK.boot({ demo: DEMO })
   .then((r) => {
     renderAll();
     fireEvent('app_open'); // privacy-safe usage event — name only
+    if (NET.isOnline()) flushPendingBackups(); // pushes owed from an offline stint
     if (r && r.restoredFrom === 'cloud') toast('Welcome back — your data was restored from backup');
     else if (r && r.restoredFrom === 'device') toast('Data restored from this device\'s backup');
   })
   .catch((e) => { console.error('[app] boot failed', e && e.message); renderAll(); });
+
+/* ── offline mode (v71): banner + flush-on-reconnect ──────────────────────
+   Logging/training/History all work with no signal (state lives on this
+   phone). The banner says so; when the network returns, any backup pushes
+   that failed while offline are sent again. */
+function setOfflineBar(show) { const b = $('#offline-bar'); if (b) b.hidden = !show; }
+function flushPendingBackups() {
+  const st = S.getState();
+  const abkMeta = ABK.meta();
+  if (abkMeta.pending || abkMeta.err) ABK.pushNow(st);
+  const key = S.getSetting('syncKey');
+  if (key && SY.syncMeta().pending) SY.pushBackup(st, key).catch(() => {});
+}
+window.addEventListener('offline', () => setOfflineBar(true));
+window.addEventListener('online', () => {
+  setOfflineBar(false);
+  flushPendingBackups();
+  toast('Back online — syncing your changes');
+});
+if (NET.isOffline()) setOfflineBar(true);
+
+/* AI features need a server — say so instead of a confusing failure */
+function aiFail(e, label) {
+  if (NET.isOffline()) toast(`You're offline — ${label} needs a connection`, 'i-x');
+  else toast(String(e.message || e).slice(0, 80), 'i-x');
+}
 $('#btn-fab').addEventListener('click', openAddSheet);
 $('#btn-date').addEventListener('click', openDaySheet);
 $('#daynav-pill').addEventListener('click', () => setDay(S.dayKey()));
@@ -757,7 +786,8 @@ function recipeModal() {
           </div>
         </div>`).join('');
     } catch (err) {
-      out.innerHTML = `<p class="rc-err">${esc(err.message || 'Could not dream up recipes right now')}</p>`;
+      if (NET.isOffline()) out.innerHTML = '<p class="rc-err">You\'re offline — recipes need a connection.</p>';
+      else out.innerHTML = `<p class="rc-err">${esc(err.message || 'Could not dream up recipes right now')}</p>`;
     } finally {
       go.disabled = false;
       go.textContent = 'Suggest recipes';
@@ -1388,7 +1418,11 @@ function searchModal() {
       ],
       errMsg && (plain.length || (off || []).length) ? `<div class="empty-state">Packaged results are having a moment — the plain foods above still work.</div>` : ''
     );
-    if (!results._rows.length && errMsg) results.innerHTML = `<div class="empty-state">Search is having a moment (${esc(errMsg)}).<br>Plain foods still work — try "chicken breast", "pumpkin" or "white rice".</div>`;
+    if (!results._rows.length && errMsg) {
+      results.innerHTML = NET.isOffline()
+        ? `<div class="empty-state">You're offline — packaged search needs a connection.<br>Your foods, favourites and plain foods still work — try "chicken breast" or "pumpkin".</div>`
+        : `<div class="empty-state">Search is having a moment (${esc(errMsg)}).<br>Plain foods still work — try "chicken breast", "pumpkin" or "white rice".</div>`;
+    }
   };
 
   const pending = (plain, mine = [], rec = []) => paint(
@@ -1419,7 +1453,7 @@ function searchModal() {
       showResults(plain, list, null, mine, rec);
     } catch (err) {
       if (my !== seq || (err && err.name === 'AbortError')) return;
-      showResults(plain, [], err.message, mine, rec);
+      showResults(plain, [], NET.isOffline() ? 'You\'re offline' : err.message, mine, rec);
     }
   };
   // live search as you type: plain foods filter instantly (local table),
@@ -1606,6 +1640,16 @@ function plateReviewModal(dataUrl) {
       close();
     })
     .catch((e) => {
+      if (NET.isOffline()) {
+        wrap.querySelector('.ai-status').outerHTML = `<div class="empty-state"><b>You're offline.</b><br>Plate scanning needs a connection. Search the food or add it by hand instead — both work without signal.</div>`;
+        wrap.querySelector('.modal-title').textContent = "Offline — can't scan plates";
+        const byHand = document.createElement('button');
+        byHand.className = 'btn primary';
+        byHand.textContent = 'Add the foods by hand';
+        byHand.addEventListener('click', () => { close(); manualModal(); });
+        wrap.querySelector('.modal').appendChild(byHand);
+        return;
+      }
       if (/ai_key_rejected|ai_quota|monthly AI allowance|offline/i.test(e.message || '')) {
         wrap.querySelector('.ai-status').outerHTML = `<div class="empty-state"><b>Plate scanning is paused right now.</b><br>The photo service has hit its monthly free allowance — nothing is wrong with your photo. Search the food or add it by hand instead; both work instantly.</div>`;
         wrap.querySelector('.modal-title').textContent = "Can't scan plates right now";
@@ -1713,6 +1757,21 @@ function labelReviewModal(dataUrl) {
       close();
     })
     .catch((e) => {
+      if (NET.isOffline()) {
+        wrap.querySelector('.ai-status').outerHTML = `<div class="empty-state"><b>You're offline.</b><br>Label photos need a connection. Scan the barcode or type the numbers in — both work without signal.</div>`;
+        wrap.querySelector('.modal-title').textContent = "Offline — can't read labels";
+        const byHand = document.createElement('button');
+        byHand.className = 'btn primary';
+        byHand.textContent = 'Enter the numbers by hand';
+        byHand.addEventListener('click', () => { close(); manualModal(); });
+        const byCode = document.createElement('button');
+        byCode.className = 'btn ghost';
+        byCode.textContent = 'Type the barcode instead';
+        byCode.addEventListener('click', () => { close(); barcodeEntryModal(); });
+        wrap.querySelector('.modal').appendChild(byHand);
+        wrap.querySelector('.modal').appendChild(byCode);
+        return;
+      }
       if (/ai_key_rejected|ai_quota|monthly AI allowance|Label reading is offline/i.test(e.message || '')) {
         wrap.querySelector('.ai-status').outerHTML = `<div class="empty-state"><b>Can't read labels right now.</b><br>Label photos need an AI service that's unavailable at the moment — nothing is wrong with your photo. Scan the barcode or type the numbers in; both work and take seconds.</div>`;
         wrap.querySelector('.modal-title').textContent = "Can't read labels right now";
@@ -2115,7 +2174,8 @@ async function runNutritionGaps() {
     localStorage.setItem(GAPS_KEY, JSON.stringify(j.result));
     toast('7-day balance updated');
   } catch (e) {
-    toast(e.message || 'Could not analyse your last 7 days');
+    if (NET.isOffline()) toast("You're offline — the 7-day balance check needs a connection", 'i-x');
+    else toast(e.message || 'Could not analyse your last 7 days');
   } finally {
     gapsBusy = false;
     renderNutritionGaps();
@@ -2423,8 +2483,8 @@ async function askCoach() {
     fireEvent('coach_call');
     toast('Coach plan ready');
   } catch (e) {
-    S.setSetting('coachPlanError', String(e.message || e).slice(0, 200));
-    toast('Coach unavailable right now', 'i-x');
+    if (NET.isOffline()) { S.setSetting('coachPlanError', 'offline'); toast("You're offline — the coach needs a connection", 'i-x'); }
+    else { S.setSetting('coachPlanError', String(e.message || e).slice(0, 200)); toast('Coach unavailable right now', 'i-x'); }
   }
   coachBusy = false;
   renderGoals();
@@ -2533,8 +2593,8 @@ async function runWeekly(silent) {
     maybeSendDigest(j.result);
     if (!silent) toast('Weekly check-in ready');
   } catch (e) {
-    S.setSetting('weeklyError', String(e.message || e).slice(0, 200));
-    if (!silent) toast('Check-in unavailable right now', 'i-x');
+    if (NET.isOffline()) { S.setSetting('weeklyError', 'offline'); if (!silent) toast("You're offline — the check-in needs a connection", 'i-x'); }
+    else { S.setSetting('weeklyError', String(e.message || e).slice(0, 200)); if (!silent) toast('Check-in unavailable right now', 'i-x'); }
   }
   weeklyBusy = false;
   if (!silent) renderGoals();
@@ -2644,7 +2704,7 @@ async function runMealPlan(mode) {
     fireEvent('mealplan');
     toast('Meal plan ready');
   } catch (e) {
-    toast(String(e.message || e).slice(0, 80), 'i-x');
+    aiFail(e, 'the meal planner');
   }
   mpBusy = false;
   renderGoals();
@@ -2945,6 +3005,7 @@ document.addEventListener('click', async (e) => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.message || 'Could not save the PIN');
       if (window.__fuelUser) window.__fuelUser.hasPin = true;
+      if (window.__fuelUser?.id) savePinCache(window.__fuelUser.id, await pinRecord(pin)); // offline unlock verifier (salted hash, never the PIN itself)
       renderSettings(); vib(10); toast('PIN saved — it will be asked for next time');
     } catch (ex) { toast(String(ex.message || ex).slice(0, 60), 'i-x'); }
     return;
@@ -3811,8 +3872,13 @@ async function coachSend(text) {
     saveCoachThread(thread.concat([{ role: 'coach', text: res.text, ev: res.evidence, act: res.actions, fu: res.followups, ts: Date.now() }]));
     fireEvent('coach_chat_msg');
   } catch (e) {
-    saveCoachThread(thread.concat([{ role: 'coach', text: `I couldn't answer that just now — ${String(e.message || e).slice(0, 80)}`, ev: [], act: [], fu: [] }]));
-    toast('Coach unavailable — try again', 'i-x');
+    if (NET.isOffline()) {
+      saveCoachThread(thread.concat([{ role: 'coach', text: "I can't answer while you're offline — ask me again when you have signal.", ev: [], act: [], fu: [] }]));
+      toast("You're offline — the coach needs a connection", 'i-x');
+    } else {
+      saveCoachThread(thread.concat([{ role: 'coach', text: `I couldn't answer that just now — ${String(e.message || e).slice(0, 80)}`, ev: [], act: [], fu: [] }]));
+      toast('Coach unavailable — try again', 'i-x');
+    }
   }
   coachSending = false;
   renderCoach();

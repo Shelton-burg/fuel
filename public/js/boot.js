@@ -1,5 +1,9 @@
 // FUEL — boot gate. Loads the app only after the session (and PIN) checks out.
+// v71: offline mode — when the server can't be reached the gate falls back to the
+// session cached on this device (and the PIN, if set, checks against the device's
+// local verifier). A real 401 still means "not signed in".
 import { fireEvent } from './analytics.js';
+import { readUserCache, saveUserCache, clearOfflineCaches, readPinCache, pinMatches, savePinCache, pinRecord } from './offlineauth.js';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -32,15 +36,23 @@ function screen(html) {
 
 async function gate() {
   document.getElementById('app')?.setAttribute('hidden', '');
-  let user = null;
+  let user = null, offline = false;
   try {
     const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
     if (r.ok) user = (await r.json()).user;
-  } catch {}
+    else if (r.status !== 401) offline = true; // 5xx / server down — same as offline for the gate
+  } catch { offline = true; }
+  if (!user && offline) {
+    const rec = readUserCache();
+    if (rec) user = rec.user; // open with the session this device remembers
+  }
+  if (user) {
+    if (!offline) saveUserCache(user.id, user); // refresh the device cache whenever the server speaks
+    window.__fuelUser = user;
+  }
   if (!user) return loginScreen();
   if (!user.hasPin) {
-    window.__fuelUser = user;
-    if (!user.emailVerified) return verifyScreen(user, false);
+    if (!user.emailVerified && !offline) return verifyScreen(user, false);
     return start();
   }
   return pinScreen(user);
@@ -85,6 +97,7 @@ function loginScreen(msg) {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.message || 'Could not sign in.');
       window.__fuelUser = j.user;
+      saveUserCache(j.user.id, j.user); // this device can now open the account offline
       if (j.recoveryCode) return recoveryScreen(j.user, j.recoveryCode);
       if (j.user.hasPin) return pinScreen(j.user);
       return start();
@@ -113,6 +126,7 @@ function recoveryScreen(user, code) {
   });
   $('#rec-done', root).addEventListener('click', () => {
     window.__fuelUser = user;
+    saveUserCache(user.id, user);
     if (user.emailVerified) return start();
     return verifyScreen(user, true);
   });
@@ -276,13 +290,32 @@ function pinScreen(user) {
     pin += k; paint();
     if (pin.length < 4) return;
     err.hidden = true;
-    const r = await fetch('/api/auth/pin/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ pin }) });
-    if (r.ok) { fireEvent('pin_used'); window.__fuelUser = user; if (!user.emailVerified) return verifyScreen(user, false); start(); }
-    else if (pin.length === 6) { err.textContent = 'That PIN is wrong.'; err.hidden = false; pin = ''; paint(); }
+    const attempt = pin; // snapshot — later keypresses change `pin`, and out-of-order responses must act on what was actually sent
+    try {
+      const r = await fetch('/api/auth/pin/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ pin: attempt }) });
+      if (r.ok) {
+        savePinCache(user.id, await pinRecord(attempt)); // device-local verifier (salted hash) — makes the PIN work offline
+        fireEvent('pin_used'); window.__fuelUser = user; if (!user.emailVerified) return verifyScreen(user, false); start();
+      } else if (attempt.length === 6) {
+        err.textContent = 'That PIN is wrong.'; err.hidden = false;
+        if (pin === attempt) { pin = ''; paint(); } // only clear what the user actually finished typing
+      }
+    } catch {
+      // server unreachable — unlock with this device's saved verifier
+      const rec = readPinCache(user.id);
+      if (rec && await pinMatches(attempt, rec)) {
+        fireEvent('pin_used'); window.__fuelUser = user; return start();
+      }
+      if (attempt.length === 6) {
+        err.textContent = 'That PIN is wrong.'; err.hidden = false;
+        if (pin === attempt) { pin = ''; paint(); }
+      }
+    }
   });
 }
 
 async function logout() {
+  clearOfflineCaches(); // a signed-out device forgets the cached session and PIN verifier
   try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
   location.reload();
 }
