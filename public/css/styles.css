@@ -264,8 +264,11 @@ svg.sm { width:14px; height:14px; }
 .btn-primary:active, .btn-ghost:active { transform:scale(.97); }
 .finish-banner { background:rgba(56,209,124,.12); border:1px solid rgba(56,209,124,.4); color:#7ff0b0; border-radius:14px; padding:12px 15px; font-weight:600; font-size:14px; margin-bottom:12px; }
 
-.hrow { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:13.5px; }
-.hrow:last-child { border-bottom:none; }
+/* Recent-workouts rows (Train) — .shrow, NOT .hrow: the app's history cards
+   also use .hrow with a flex card layout, and the later rule was silently
+   overriding this grid and flattening the three cells into one line */
+.shrow { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:13.5px; }
+.shrow:last-child { border-bottom:none; }
 .hr-date { font-weight:600; }
 .hr-day, .hr-st { color:var(--muted); font-size:12.5px; }
 .hr-st { grid-column:2; grid-row:1 / span 2; align-self:center; }

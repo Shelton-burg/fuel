@@ -175,10 +175,12 @@ function logSet(ei, si, scope) {
   if (!row) return;
   const w = parseFloat(row.querySelector('[data-k="w"]').value);
   const r = parseFloat(row.querySelector('[data-k="r"]').value);
-  if (!(w > 0) || !(r > 0)) { flashRow(row); return; }
+  // w may be 0 for bodyweight/timed moves (Push-Ups, Plank seconds, Burpees —
+  // no load to enter); it must still be a finite number, and reps must be > 0
+  if (!(w >= 0) || !(r > 0)) { flashRow(row); return; }
   const ex = s.ex[ei], st = ex.sets[si];
   st.w = w; st.r = r; st.done = true; st.ts = Date.now();
-  const prHit = S.checkPR(ex.name, K(), w, r);
+  const prHit = w > 0 && S.checkPR(ex.name, K(), w, r);
   if (prHit) toastT(`PR! ${ex.name} — ${w} kg × ${r}`);
   ensureAudio(); vib(prHit ? [40, 60, 40] : 12);
   const next = nextIncomplete(s, ei, si);
@@ -514,7 +516,7 @@ function homeHTML(p, s) {
     ? `<div class="panel"><h2 class="ph2">Recent workouts</h2>${hist.map((h) => {
         const st = sessionStats(h);
         const fl = Number.isInteger(h.feel) ? ` · ${h.feel}/10` : '';
-        return `<div class="hrow"><span class="hr-date">${esc(S.fmtDate(h.key))}</span><span class="hr-day">${esc(h.dayLabel.split('·')[0].trim())}</span><span class="hr-st">${st.sets} sets · ${st.vol.toLocaleString()} kg${fl}</span></div>`;
+        return `<div class="shrow"><span class="hr-date">${esc(S.fmtDate(h.key))}</span><span class="hr-day">${esc(h.dayLabel.split('·')[0].trim())}</span><span class="hr-st">${st.sets} sets · ${st.vol.toLocaleString()} kg${fl}</span></div>`;
       }).join('')}</div>`
     : '';
   const progCount = Object.keys(p.days || {}).length;
@@ -731,10 +733,13 @@ function sessionHTML(p, s) {
     }
     const setRows = ex.sets.map((st, si) => {
       const isCur2 = !st.done && ex.sets.slice(0, si).every((x) => x.done);
+      // per-exercise last-weight hint — the old shared `lbl` showed the
+      // CURRENT exercise's history on every expanded exercise's placeholder
+      const exLbl = S.lastSetsFor(ex.name);
       return `<div class="setrow${st.done ? ' done' : ''}${isCur2 ? ' cur' : ''}" data-ex="${ei}" data-set="${si}">
         <span class="sr-n">${si + 1}</span>
         <span class="sr-target">${esc(String(ex.reps))}</span>
-        <input class="sr-in" data-k="w" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${st.done ? '' : (lbl?.lastW ?? 'kg')}" value="${st.done ? st.w : (st.w ?? '')}" ${st.done ? 'disabled' : ''}>
+        <input class="sr-in" data-k="w" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${st.done ? '' : (exLbl?.lastW ?? 'kg')}" value="${st.done ? st.w : (st.w ?? '')}" ${st.done ? 'disabled' : ''}>
         <input class="sr-in" data-k="r" type="number" inputmode="numeric" step="1" min="0" placeholder="${st.done ? '' : ex.reps.split('-')[0]}" value="${st.done ? st.r : (st.r ?? '')}" ${st.done ? 'disabled' : ''}>
         <button class="sr-go${st.done ? ' on' : ''}" data-act="${st.done ? 'unlog' : 'log'}" type="button" aria-label="log set">✓</button>
       </div>`;
@@ -759,7 +764,7 @@ function sessionHTML(p, s) {
         <button class="btn-primary sm" data-act="finish" type="button">${allDone ? 'Finish ✓' : 'Finish'}</button>
       </div>
     </div>
-    <div class="sess-prog"><div class="sp-bar"><i style="width:${Math.round((stats.sets / stats.total) * 100)}%"></i></div><span class="sp-txt">${stats.sets} / ${stats.total} sets · ${stats.vol.toLocaleString()} kg</span>
+    <div class="sess-prog"><div class="sp-bar"><i style="width:${stats.total ? Math.round((stats.sets / stats.total) * 100) : 0}%"></i></div><span class="sp-txt">${stats.sets} / ${stats.total} sets · ${stats.vol.toLocaleString()} kg</span>
       <button class="link-btn sp-plates" data-act="plates" type="button">Plates</button></div>
     ${focus}
     <div class="ex-stack">${rows}</div>`;
@@ -1123,7 +1128,9 @@ function openExSheet(mode, ei, dayId) {
     const s = live();
     if (s && s.ex[ei]) {
       const sets = s.ex[ei].sets;
-      while (sets.length < next) sets.push({ kg: '', reps: '', done: false });
+      // blank sets use the established shape {w,r,done,ts} — {kg,reps} keys
+      // left half-shaped sets with undefined w/r and a missing ts in the log
+      while (sets.length < next) sets.push({ w: null, r: null, done: false, ts: null });
       while (sets.length > next && !sets[sets.length - 1].done) sets.pop();
       S.putSession(K(), s);
     }

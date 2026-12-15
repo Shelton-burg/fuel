@@ -17,6 +17,9 @@ const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const vib = (ms) => { try { navigator.vibrate?.(ms); } catch {} };
 const fmt = (n, d = 0) => Number(n ?? 0).toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+// parse a numeric input field: a genuine 0 stays 0 (a measured-zero macro must
+// not be stored as null); empty/invalid is null
+const pNum = (s) => { const n = parseFloat(s); return isFinite(n) ? n : null; };
 
 const MEAL_META = {
   breakfast: { label: 'Breakfast', icon: 'i-sunrise' },
@@ -48,7 +51,7 @@ let fastSelPreset = '16:8';
 let fastTimer = null;
 let foodCat = 'all'; // v59 — food section category filter
 
-const APP_BUILD = 'v71';
+const APP_BUILD = 'v73';
 
 /* ── FUEL Pro entitlement (v67) ─────────────────────────────────────────
    plan arrives on /api/auth/me + the login/register responses
@@ -221,9 +224,9 @@ function shiftKey(key, delta) {
 
 function openDaySheet() {
   const today = S.dayKey();
-  const yest = S.dayKey(new Date(Date.now() - DAY_MS));
+  const yest = S.daysAgoKey(1);
   const week = [];
-  for (let i = 0; i < 7; i++) week.push(S.dayKey(new Date(Date.now() - i * DAY_MS)));
+  for (let i = 0; i < 7; i++) week.push(S.daysAgoKey(i));
 
   const strip = week
     .map((k) => {
@@ -801,12 +804,14 @@ function recipeModal() {
     const rec = recipeResults[i];
     if (!rec) return;
     const meal = wrap.querySelector(`[data-rc-meal="${i}"]`)?.value || 'dinner';
-    S.addEntry(meal, { name: rec.title, kcal: rec.kcal, p: rec.p, c: rec.c, f: rec.f });
+    // pass selDate — the old bare addEntry wrote to TODAY even while a past
+    // day was on screen (and the past-day view was never re-rendered)
+    S.addEntry(meal, { name: rec.title, kcal: rec.kcal, p: rec.p, c: rec.c, f: rec.f }, selDate);
     fireEvent('log_food');
     b.textContent = 'Logged ✓';
     b.disabled = true;
     vib(8);
-    toast(`${rec.title} logged to ${meal}`);
+    toast(`${rec.title} logged to ${meal}${isToday() ? '' : ' · ' + S.fmtDate(selDate)}`);
     if (isToday()) renderToday();
   });
 
@@ -1014,13 +1019,18 @@ function renderConsistency() {
   if (!grid) return;
   const goal = S.getState().goals.kcal;
   const todayK = S.dayKey();
+  // calendar-anchored week grid: setDate arithmetic, never 864e5 (DST drift
+  // would shift the Monday anchor and every cell by a day)
   const dow = (new Date().getDay() + 6) % 7; // Mon = 0
-  const monday = new Date(Date.now() - dow * 864e5);
+  const monday = new Date();
+  monday.setDate(monday.getDate() - dow);
   monday.setHours(0, 0, 0, 0);
-  const start = monday.getTime() - 13 * 7 * 864e5;
+  const start = new Date(monday);
+  start.setDate(start.getDate() - 13 * 7);
   const cells = [];
   for (let i = 0; i < 98; i++) {
-    const d = new Date(start + i * 864e5);
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
     const k = S.dayKey(d);
     if (k > todayK) { cells.push('<i class="hc empty"></i>'); continue; }
     const t = S.dayTotals(k);
@@ -1067,6 +1077,7 @@ function openAddSheet() {
 function closeSheet() {
   $('#sheet-add').hidden = true;
   $('#sheet-backdrop').hidden = true;
+  state.prefMeal = null; // never leak the last meal choice into the next sheet
 }
 $('#sheet-backdrop').addEventListener('click', closeSheet);
 
@@ -1461,6 +1472,11 @@ function searchModal() {
   input.addEventListener('input', () => {
     const q = input.value.trim();
     clearTimeout(idleTimer);
+    // bump the sequence counter on EVERY input, including clear/short — an
+    // in-flight search for a deleted query must not paint stale rows over the
+    // home/empty view when it resolves
+    seq++;
+    if (ctrl) ctrl.abort();
     if (!q) { showHome(); return; }
     if (q.length < 2) { results._rows = []; results.innerHTML = `<div class="empty-state">Keep typing…</div>`; return; }
     pending(PLAIN.searchBasics(q, 6), S.searchMyFoods(q, 5), S.searchRecipes(q, 3));
@@ -1563,6 +1579,7 @@ async function scanBarcode() {
         const hint = $('[data-hint]', view);
         hint.textContent = `Found ${code} — checking the database…`;
         const f = await OFF.getProduct(code);
+        if (stop) return; // the user closed the scanner while we looked the code up
         cleanup();
         if (!f || f.noNutrition) { barcodeNotFoundModal(code, f); return; }
         // save the moment the barcode resolves — it lands in My foods even if he backs out
@@ -1596,6 +1613,7 @@ function captureLabel() {
     const file = inp.files?.[0];
     if (!file) return;
     const dataUrl = await downscale(file, 1400, 0.84);
+    if (!dataUrl) { toast("That image didn't load — try another"); return; }
     labelReviewModal(dataUrl);
   });
   inp.click();
@@ -1610,6 +1628,7 @@ function capturePlate() {
     const file = inp.files?.[0];
     if (!file) return;
     const dataUrl = await downscale(file, 1400, 0.84);
+    if (!dataUrl) { toast("That image didn't load — try another"); return; }
     plateReviewModal(dataUrl);
   });
   inp.click();
@@ -1697,11 +1716,13 @@ function plateConfirmModal(dataUrl, res) {
   const addOne = (i) => {
     const it = items[i];
     if (!it) return;
-    S.addEntry(meal(), { name: it.name, kcal: it.kcal, p: it.p, c: it.c, f: it.f, est: true });
+    // pass selDate — the old bare addEntry wrote plate-scan items to TODAY
+    // even while a past day was on screen, with no day shown in the toast
+    S.addEntry(meal(), { name: it.name, kcal: it.kcal, p: it.p, c: it.c, f: it.f, est: true }, selDate);
     const b = wrap.querySelector(`[data-padd="${i}"]`);
     if (b) { b.textContent = '✓'; b.disabled = true; }
     vib(6);
-    toast(`${it.name} logged (estimate)`);
+    toast(`${it.name} logged (estimate)${isToday() ? '' : ' · ' + S.fmtDate(selDate)}`);
     if (isToday()) renderToday();
   };
   wrap.addEventListener('click', (e) => {
@@ -1720,7 +1741,9 @@ function plateConfirmModal(dataUrl, res) {
 function downscale(file, maxSide, quality) {
   return new Promise((resolve) => {
     const img = new Image();
+    const url = URL.createObjectURL(file);
     img.onload = () => {
+      URL.revokeObjectURL(url); // release the full-size blob — one per capture otherwise
       const s = Math.min(1, maxSide / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * s);
@@ -1728,7 +1751,8 @@ function downscale(file, maxSide, quality) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       resolve(c.toDataURL('image/jpeg', quality));
     };
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); }; // corrupt file: settle, don't hang the capture
+    img.src = url;
   });
 }
 
@@ -1850,10 +1874,10 @@ function labelConfirmModal(dataUrl, res) {
       name: get('#l-name').trim() || 'Scanned food',
       brand: get('#l-brand').trim() || null,
       basis: selBasis,
-      kcal: parseFloat(get('#l-kcal')) || null,
-      p: parseFloat(get('#l-p')) || null,
-      c: parseFloat(get('#l-c')) || null,
-      f: parseFloat(get('#l-f')) || null,
+      kcal: pNum(get('#l-kcal')),
+      p: pNum(get('#l-p')),
+      c: pNum(get('#l-c')),
+      f: pNum(get('#l-f')),
       servingLabel: serve || null,
       servingGrams: grams ? parseFloat(grams) : null,
       source: 'ai',
@@ -1940,9 +1964,9 @@ function manualModal() {
       const grams = /([\d.]+)\s*g/i.exec(serve)?.[1];
       const food = {
         name, brand: null, basis: selBasis, kcal,
-        p: parseFloat($('#m-p', wrap).value) || null,
-        c: parseFloat($('#m-c', wrap).value) || null,
-        f: parseFloat($('#m-f', wrap).value) || null,
+        p: pNum($('#m-p', wrap).value),
+        c: pNum($('#m-c', wrap).value),
+        f: pNum($('#m-f', wrap).value),
         servingLabel: serve || null, servingGrams: grams ? parseFloat(grams) : null,
         source: 'manual',
       };
@@ -2048,7 +2072,7 @@ function renderSeasonal() {
   host.innerHTML = `
     <div class="season-row">
       <span class="season-title">In season now · ${month}</span>
-      <button class="season-region" id="btn-season-region" type="button">${zone.toUpperCase()}</button>
+      <button class="season-region" id="btn-season-region" type="button">${esc(zone).toUpperCase()}</button>
     </div>
     <div class="season-chips">${items.map((f) => `<span class="season-chip">${esc(f)}</span>`).join('')}</div>
     <p class="season-note">Picked at the right time, in your region — fresher, cheaper, and no cold-storage gassing.</p>`;
@@ -2749,7 +2773,10 @@ function buildNudge(now = new Date()) {
   const dayId = dayIdFor(now);
   if (dayId && h >= 16 && (!sess || sess.finishedAt)) {
     const pid = S.getSetting('programId') || 'muscle';
-    const day = (PROGRAMS[pid] || PROGRAMS.muscle)?.days?.[dayId];
+    // custom programs live in settings.customPrograms — PROGRAMS[pid] alone
+    // missed them, so the nudge fell back to the wrong day label
+    const custom = S.getSetting('customPrograms') || {};
+    const day = (({ ...PROGRAMS, ...custom })[pid] || PROGRAMS.muscle)?.days?.[dayId];
     return { ico: '💪', txt: `${day ? day.label : 'Training'} day — your session is waiting`, act: 'train' };
   }
   if (h >= 14 && t.kcal < 400) return { ico: '🍽️', txt: t.kcal > 0 ? `Only ${fmt(t.kcal)} kcal logged today — keep it rolling` : 'Nothing logged yet today — quick add a meal', act: 'add' };
@@ -2823,7 +2850,7 @@ function syncEnable() {
       <div class="modal-title">Your sync key</div>
     </div>
     <p class="nutri-note">This key unlocks your backup. Keep it somewhere safe — a password manager, or a note you'd still have if this phone died. Anyone with the key can read the backup, so don't post it.</p>
-    <div class="sync-key-box" id="sync-key-show">${key}</div>
+    <div class="sync-key-box" id="sync-key-show">${esc(key)}</div>
     <button class="btn ghost" data-copy type="button">Copy key</button>
     <button class="btn primary" data-arm type="button">I've saved it — turn on backup</button>
   `);
@@ -2853,7 +2880,7 @@ function syncShowKey() {
       <div class="modal-title">My sync key</div>
     </div>
     <p class="nutri-note">The key that unlocks your backup. Keep it somewhere safe.</p>
-    <div class="sync-key-box">${key}</div>
+    <div class="sync-key-box">${esc(key)}</div>
     <button class="btn ghost" data-copy type="button">Copy key</button>
   `);
   wrap.addEventListener('click', async (e) => {
@@ -2885,7 +2912,7 @@ function syncRestore() {
       msg.textContent = 'Looking for your backup…';
       try {
         const out = await SY.pullBackup(key);
-        pulled = out;
+        pulled = { ...out, key }; // remember the key that actually fetched it
         const st = out.state || {};
         const days = Object.keys(st.logs || {}).length;
         const wkt = Object.keys(st.workouts || {}).length;
@@ -2899,7 +2926,9 @@ function syncRestore() {
     if (e.target.closest('[data-sync-replace]')) {
       if (!pulled) return;
       S.importJSON(JSON.stringify(pulled.state));
-      S.setSetting('syncKey', (($('#sync-key-in', wrap).value || '').trim().toUpperCase()));
+      // store the key the backup was PULLED with — re-reading the input here
+      // let a post-pull edit point future pushes at the wrong slot
+      S.setSetting('syncKey', pulled.key);
       selDate = S.dayKey();
       renderAll();
       renderToday();
@@ -3235,6 +3264,7 @@ $('#btn-import').addEventListener('click', () => $('#import-file').click());
 $('#import-file').addEventListener('change', async (e) => {
   const f = e.target.files?.[0];
   if (!f) return;
+  e.target.value = ''; // reset so selecting the SAME file again fires change
   try {
     S.importJSON(await f.text());
     selDate = S.dayKey();
@@ -3289,17 +3319,24 @@ window.addEventListener('fuel:storage-error', () => {
 window.addEventListener('fuel:autobak', () => { renderSafety(); });
 
 /* ── auto cloud backup (debounced) + toast bridge ── */
-let syncTimer = null, syncInFlight = false;
+let syncTimer = null, syncInFlight = false, syncPending = false;
 window.addEventListener('fuel:state-saved', () => {
   ABK.onSave(); // automatic safety backup (self-guarded for demo)
   if (new URLSearchParams(location.search).get('demo') === '1' && !window.__syncAllowDemo) return;
   if (!S.getSetting('syncKey')) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
-    if (syncInFlight) return;
+    if (syncInFlight) { syncPending = true; return; } // a push is running — the latest state goes after it
     syncInFlight = true;
+    syncPending = false;
     try { await SY.pushBackup(S.getState(), S.getSetting('syncKey')); } catch (e2) { SY.setMeta({ err: String(e2.message || e2).slice(0, 120) }); }
     syncInFlight = false;
+    if (syncPending) { syncPending = false; syncTimer = setTimeout(async () => {
+      if (syncInFlight) return;
+      syncInFlight = true;
+      try { await SY.pushBackup(S.getState(), S.getSetting('syncKey')); } catch (e2) { SY.setMeta({ err: String(e2.message || e2).slice(0, 120) }); }
+      syncInFlight = false;
+    }, 2000); }
   }, 12000);
 });
 window.addEventListener('fuel:toast', (e) => toast(e.detail));
@@ -3626,7 +3663,11 @@ function coachContext() {
     .map((l) => ({ name: l.name, bestKg: l.bestKg, sessions: l.sessions }));
 
   const round10 = (v) => Math.max(1200, Math.round(v / 10) * 10);
-  const inProgram = new Set((PROGRAMS[S.getSetting('programId') || 'muscle']?.days ? Object.values(PROGRAMS[S.getSetting('programId') || 'muscle'].days) : []).flatMap((d) => (d.ex || []).map((x) => x.name)));
+  // days define `exercises` (not `ex`) — the old lookup read d.ex, saw nothing,
+  // and let the coach offer swaps already in the user's program
+  const progId = S.getSetting('programId') || 'muscle';
+  const activeProg = { ...PROGRAMS, ...(S.getSetting('customPrograms') || {}) }[progId];
+  const inProgram = new Set(Object.values(activeProg?.days || {}).flatMap((d) => (d.exercises || []).map((x) => x.name)));
 
   return {
     today: S.dayKey(),
@@ -3995,6 +4036,7 @@ function checkinModal() {
   for (const sc of S.CHECKIN_SCALES) if (c[sc.key]) ratings[sc.key] = c[sc.key];
   const goal = S.waterGoal();
   let ml = S.waterFor(key);
+  let wroteWater = false; // water tapped INSIDE this modal, not pre-existing
 
   const { wrap } = openModal(`
     <div class="modal-head">
@@ -4041,6 +4083,7 @@ function checkinModal() {
     const w = e.target.closest('[data-water]');
     if (w) {
       ml = Math.max(0, S.addWater(Number(w.dataset.water), key));
+      wroteWater = true;
       paintWater();
       vib(5);
       return;
@@ -4060,7 +4103,9 @@ function checkinModal() {
       let wroteKg = false;
       if (isFinite(kg) && kg >= 30 && kg <= 300) { S.logWeight(key, Math.round(kg * 10) / 10); wroteKg = true; }
       const saved = S.logCheckin(key, { ...ratings, note: wrap.querySelector('#ci-note').value });
-      if (!saved && !wroteKg && !ml) { toast('Log a weight, water or how you feel first'); return; }
+      // wroteWater, not ml: ml is the DAY's total, so an already-hydrated day
+      // used to pass this guard and toast "saved" while storing nothing
+      if (!saved && !wroteKg && !wroteWater) { toast('Log a weight, water or how you feel first'); return; }
       fireEvent('checkin_log');
       wrap.remove();
       vib(14);

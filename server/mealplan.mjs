@@ -116,7 +116,7 @@ export async function mealPlan(payload, apiKey) {
     targets: payload.targets || {},
     remain: payload.remain || {},
     aspiration: payload.aspiration || null,
-    notes: (payload.notes || '').slice(0, 400),
+    notes: String(payload.notes || '').slice(0, 400),
     foods: list.map((s) => ({ id: s.id, name: s.name, serve: s.serve, kcal: s.kcal, p: s.p, c: s.c, f: s.f, ...(s.mine ? { frequent: true } : {}) })),
   };
 

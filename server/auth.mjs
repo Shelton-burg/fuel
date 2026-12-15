@@ -149,6 +149,9 @@ setInterval(async () => {
 /* ── passwords ───────────────────────────────────────────────────────── */
 const hashPw = (pw, salt) => scryptSync(String(pw), salt, 64).toString('hex');
 const normEmail = (e) => String(e || '').trim().toLowerCase();
+// Strict-but-practical: rejects a@b..com, a@b.c., .a@b.c, a@-b.c, a@b-.c,
+// a@b.com; and other shapes that only ever bounce
+const EMAIL_RE = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-](?:[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]*[A-Za-z0-9!#$%&'*+/=?^_`{|}~-])?@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
 /* ── FUEL Pro entitlement (v67) ──────────────────────────────────────────
    plan lives on the user record ('free' | 'pro', default free). Billing is
@@ -230,7 +233,7 @@ export const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, slot
 
 export async function register({ name, email, password }) {
   const em = normEmail(email);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw Object.assign(new Error('bad_email'), { status: 400 });
+  if (!EMAIL_RE.test(em)) throw Object.assign(new Error('bad_email'), { status: 400 });
   if (String(password || '').length < 8) throw Object.assign(new Error('weak_password'), { status: 400 });
   const nm = String(name || '').trim().slice(0, 40);
   if (!nm) throw Object.assign(new Error('bad_name'), { status: 400 });
@@ -247,7 +250,7 @@ export async function register({ name, email, password }) {
 /** one read + one write: account + recovery code + verification code */
 export async function createAccount({ name, email, password }) {
   const em = normEmail(email);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw Object.assign(new Error('bad_email'), { status: 400 });
+  if (!EMAIL_RE.test(em)) throw Object.assign(new Error('bad_email'), { status: 400 });
   if (String(password || '').length < 8) throw Object.assign(new Error('weak_password'), { status: 400 });
   const nm = String(name || '').trim().slice(0, 40);
   if (!nm) throw Object.assign(new Error('bad_name'), { status: 400 });

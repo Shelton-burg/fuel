@@ -4,6 +4,7 @@ const KEY = process.env.RESEND_API_KEY || null;
 const FROM = process.env.FUEL_MAIL_FROM || 'FUEL <shelton@tradedesk.now>';
 
 export const mailConfigured = () => !!KEY;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export async function sendMail({ to, subject, text, html }) {
   if (!KEY) return { ok: false, skipped: 'not_configured' };
@@ -53,6 +54,7 @@ It works for 24 hours. If you didn't create a FUEL account, ignore this email.`;
 }
 
 export function deleteEmail({ link }) {
+  const safeLink = esc(link); // link is built from a signed token + base URL — escape for the HTML branch anyway
   const text = `Delete your FUEL account
 
 Open this link to permanently delete your FUEL account:
@@ -69,7 +71,7 @@ If you didn't ask for this, ignore this email — nothing will change.`;
       <div style="letter-spacing:.3em;color:#ff9f1c;font-weight:700;font-size:12px">FUEL</div>
       <h1 style="font-size:22px;margin:14px 0 8px">Delete your account</h1>
       <p style="color:#a8a8b3;font-size:14px;line-height:1.5;margin:0 0 18px">Open this link to permanently delete your FUEL account. The link works for 60 minutes and can only be used once.</p>
-      <div style="margin:0 0 18px"><a href="${link}" style="display:inline-block;background:#b3261e;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px">Delete my account</a></div>
+      <div style="margin:0 0 18px"><a href="${safeLink}" style="display:inline-block;background:#b3261e;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px">Delete my account</a></div>
       <p style="color:#a8a8b3;font-size:13px;line-height:1.5;margin:0 0 8px"><b style="color:#f5f5f7">This cannot be undone.</b> Your account, food and exercise history, photos and encrypted backups are destroyed.</p>
       <p style="color:#6f6f7b;font-size:12px;line-height:1.5;margin:0">If you didn't ask for this, ignore this email — nothing will change.</p>
     </div>

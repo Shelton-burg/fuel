@@ -4,7 +4,7 @@
 // local verifier). A real 401 still means "not signed in".
 import { fireEvent } from './analytics.js';
 import { readUserCache, saveUserCache, clearOfflineCaches, readPinCache, pinMatches, savePinCache, pinRecord } from './offlineauth.js';
-const $ = (s) => document.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const params = new URLSearchParams(location.search);
@@ -18,7 +18,16 @@ function start() {
   const root = $('#auth-gate');
   if (root) root.remove();
   document.getElementById('app')?.removeAttribute('hidden');
-  if (!window.__fuelTrainLoaded) { window.__fuelTrainLoaded = true; import('./train.js'); }
+  // load train.js with the flag flipped only on SUCCESS — the old code set the
+  // flag before the import resolved and never cleared it, so one transient
+  // load failure permanently disabled the Train tab for the whole session
+  if (!window.__fuelTrainLoaded) {
+    window.__fuelTrainLoaded = true;
+    import('./train.js').catch((e) => {
+      window.__fuelTrainLoaded = false;
+      console.error('[boot] train failed to load:', e && (e.stack || e.message || e));
+    });
+  }
   import('./app.js').catch((e) => console.error('[boot] app failed to start:', e && (e.stack || e.message || e)));
 }
 
@@ -278,6 +287,8 @@ function pinScreen(user) {
     <button class="link-btn" id="use-pass" type="button">Use password instead</button>
   `);
   let pin = '';
+  let checking = false; // one PIN check in flight at a time — the old code let a
+                         // 5th/6th digit fire a second POST while the 4-digit one was pending
   const dots = $('#pin-dots', root), err = $('#pin-err', root);
   const paint = () => { dots.innerHTML = Array.from({ length: Math.max(4, pin.length) }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join(''); };
   paint();
@@ -289,13 +300,18 @@ function pinScreen(user) {
     if (pin.length >= 6) return;
     pin += k; paint();
     if (pin.length < 4) return;
+    if (checking) return;
+    checking = true;
     err.hidden = true;
     const attempt = pin; // snapshot — later keypresses change `pin`, and out-of-order responses must act on what was actually sent
     try {
       const r = await fetch('/api/auth/pin/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ pin: attempt }) });
       if (r.ok) {
-        savePinCache(user.id, await pinRecord(attempt)); // device-local verifier (salted hash) — makes the PIN work offline
+        // the cache write is NOT part of this try — its catch below is the
+        // offline-verifier path, and a cache failure must not fall into it
+        try { savePinCache(user.id, await pinRecord(attempt)); } catch {}
         fireEvent('pin_used'); window.__fuelUser = user; if (!user.emailVerified) return verifyScreen(user, false); start();
+        return;
       } else if (attempt.length === 6) {
         err.textContent = 'That PIN is wrong.'; err.hidden = false;
         if (pin === attempt) { pin = ''; paint(); } // only clear what the user actually finished typing
@@ -310,12 +326,21 @@ function pinScreen(user) {
         err.textContent = 'That PIN is wrong.'; err.hidden = false;
         if (pin === attempt) { pin = ''; paint(); }
       }
+    } finally {
+      checking = false;
     }
   });
 }
 
 async function logout() {
   clearOfflineCaches(); // a signed-out device forgets the cached session and PIN verifier
-  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
+  catch {
+    // offline: the HttpOnly session cookie survives (only the server can
+    // clear it), so reloading would silently sign the user straight back in.
+    // Stay on the gate and say why instead.
+    gate({ msg: 'Sign-out needs a connection — try again when you are back online.' });
+    return;
+  }
   location.reload();
 }

@@ -24,7 +24,16 @@ async function put(p) {
 }
 async function allP() {
   const d = await db();
-  return new Promise((res, rej) => { const t = d.transaction(STORE, 'readonly'); const rq = t.objectStore(STORE).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); });
+  const list = await new Promise((res, rej) => { const t = d.transaction(STORE, 'readonly'); const rq = t.objectStore(STORE).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); });
+  // migrate legacy single-photo-per-day keys (bare YYYY-MM-DD) to composite
+  // keys so same-day photos stop overwriting each other
+  const legacy = list.filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.key || ''));
+  for (const p of legacy) {
+    const nk = `${p.key}:0`;
+    await new Promise((res) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).put({ ...p, key: nk }); t.objectStore(STORE).delete(p.key); t.oncomplete = res; t.onerror = () => res(); });
+    p.key = nk;
+  }
+  return list;
 }
 async function delP(key) {
   const d = await db();
@@ -32,6 +41,7 @@ async function delP(key) {
 }
 
 const byNewest = (a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : b.ts - a.ts);
+const dayPart = (k) => String(k || '').split(':')[0];
 
 function toImg(file) {
   return new Promise((res, rej) => {
@@ -53,7 +63,9 @@ function snap(img, max) {
 
 export async function addPhoto(file) {
   const img = await toImg(file);
-  const rec = { key: S.dayKey(), ts: Date.now(), d: snap(img, 1000), t: snap(img, 160), kg: S.getState().profile.weight };
+  // composite key (day + timestamp): a second check-in photo the same day is
+  // a NEW record, not a silent overwrite of the first
+  const rec = { key: `${S.dayKey()}:${Date.now()}`, ts: Date.now(), d: snap(img, 1000), t: snap(img, 160), kg: S.getState().profile.weight };
   await put(rec);
   return rec;
 }
@@ -76,7 +88,7 @@ export async function renderPhotoStrip() {
   const cmp = document.getElementById('btn-photo-cmp');
   if (cmp) cmp.hidden = list.length < 2;
   el.innerHTML = list.length
-    ? list.map((p) => `<button class="photo-thumb" data-photo-open="${p.key}" type="button"><img src="${p.t}" alt=""><span>${S.fmtDate(p.key)}</span></button>`).join('')
+    ? list.map((p) => `<button class="photo-thumb" data-photo-open="${p.key}" type="button"><img src="${p.t}" alt=""><span>${S.fmtDate(dayPart(p.key))}</span></button>`).join('')
     : `<p class="muted sm">Snap a progress photo — front, side, whatever. They stay on this device.</p>`;
 }
 
@@ -98,7 +110,7 @@ document.addEventListener('click', async (e) => {
     const p = list[i];
     if (!p) return;
     overlay(`<img src="${p.d}" alt="">
-      <div class="photo-meta"><b>${S.fmtDate(p.key)}</b>${p.kg ? ` · ${p.kg} kg` : ''}${list.length > 1 ? ` · ${i + 1} of ${list.length}` : ''}</div>
+      <div class="photo-meta"><b>${S.fmtDate(dayPart(p.key))}</b>${p.kg ? ` · ${p.kg} kg` : ''}${list.length > 1 ? ` · ${i + 1} of ${list.length}` : ''}</div>
       <div class="photo-actions"><button class="btn danger sm-btn" data-photo-arm="${p.key}" type="button">Delete</button><button class="btn ghost sm-btn" data-photo-close type="button">Close</button></div>`);
     return;
   }
@@ -107,8 +119,8 @@ document.addEventListener('click', async (e) => {
     if (list.length < 2) return;
     const nw = list[0], old = list[list.length - 1];
     overlay(`<div class="photo-cmp">
-        <figure><img src="${old.d}" alt=""><figcaption>${S.fmtDate(old.key)}${old.kg ? ` · ${old.kg} kg` : ''}</figcaption></figure>
-        <figure><img src="${nw.d}" alt=""><figcaption>${S.fmtDate(nw.key)}${nw.kg ? ` · ${nw.kg} kg` : ''}</figcaption></figure>
+        <figure><img src="${old.d}" alt=""><figcaption>${S.fmtDate(dayPart(old.key))}${old.kg ? ` · ${old.kg} kg` : ''}</figcaption></figure>
+        <figure><img src="${nw.d}" alt=""><figcaption>${S.fmtDate(dayPart(nw.key))}${nw.kg ? ` · ${nw.kg} kg` : ''}</figcaption></figure>
       </div>
       <div class="photo-actions"><button class="btn ghost sm-btn" data-photo-close type="button">Close</button></div>`);
     return;

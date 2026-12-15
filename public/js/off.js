@@ -73,8 +73,13 @@ export function normalize(p) {
   const kcalServe = energyKcal(nutr, 'serving');
   const serveGrams = num(p.serving_quantity);
   const has100 = kcal100 !== null;
-  const base = has100 ? '100g' : 'serving';
-  const g = (key) => num(nutr[`${key}_${base}`]);
+  // Macros fall back PER FIELD: a product with per-serving energy but only
+  // per-100g macros (common on single-serve drinks) must still show its
+  // macros — the old single `base` silently nulled all of them.
+  const g = (key) => {
+    if (has100) return num(nutr[`${key}_100g`]);
+    return num(nutr[`${key}_serving`]) ?? num(nutr[`${key}_100g`]);
+  };
   return {
     name: (p.product_name || '').trim() || 'Unknown product',
     brand: (p.brands || '').split(',')[0].trim() || null,

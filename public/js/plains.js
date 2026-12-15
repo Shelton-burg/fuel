@@ -132,9 +132,9 @@ export function searchBasics(q, limit = 6) {
   if (!words.length) return [];
   const out = [];
   for (const b of PLAIN_FOODS) {
+    if (out.length >= limit) break; // check BEFORE pushing — limit 0 must return []
     const hay = (b.name + ' ' + (b.alt || '')).toLowerCase();
     if (words.every((w) => hay.includes(w))) out.push(toFood(b));
-    if (out.length >= limit) break;
   }
   return out;
 }

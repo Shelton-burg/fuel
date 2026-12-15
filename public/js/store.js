@@ -95,6 +95,14 @@ export function dayKey(d = new Date()) {
   const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${dd}`;
 }
+/** day key N calendar days ago — NEVER Date.now() - N*864e5: a fixed 24h
+    subtraction drifts across DST transitions (the 23h/25h day) and can land
+    on the wrong calendar cell. */
+export function daysAgoKey(n = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return dayKey(d);
+}
 export function fmtDate(key) {
   const [y, m, d] = key.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
@@ -184,13 +192,16 @@ export function dayTotals(key = dayKey()) {
   const log = dayLog(key);
   const t = { kcal: 0, p: 0, c: 0, f: 0 };
   for (const m of MEALS) for (const e of log.meals[m]) { t.kcal += e.kcal || 0; t.p += e.p || 0; t.c += e.c || 0; t.f += e.f || 0; }
+  // round once — raw IEEE-754 residue (0.1+0.2 = 0.30000000000000004) leaked
+  // into totals and goal comparisons
+  t.kcal = r1(t.kcal); t.p = r1(t.p); t.c = r1(t.c); t.f = r1(t.f);
   return t;
 }
 
 export function recentDays(n = 14) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const k = dayKey(new Date(Date.now() - i * 864e5));
+    const k = daysAgoKey(i);
     const any = MEALS.some((m) => (state.logs[k]?.meals?.[m] || []).length);
     out.push({ key: k, totals: dayTotals(k), any });
   }
@@ -199,13 +210,12 @@ export function recentDays(n = 14) {
 
 export function streak() {
   let n = 0;
-  for (let i = 0; ; i++) {
-    const k = dayKey(new Date(Date.now() - i * 864e5));
+  for (let i = 0; i <= 400; i++) {
+    const k = daysAgoKey(i);
     const any = MEALS.some((m) => (state.logs[k]?.meals?.[m] || []).length);
-    if (any) n++;
-    else if (i === 0) continue; // today not logged yet — keep counting from yesterday
-    else break;
-    if (i > 400) break;
+    if (any) { n++; continue; }
+    if (i === 0) continue; // today not logged yet — keep counting from yesterday
+    break;
   }
   return n;
 }
@@ -317,9 +327,13 @@ export function recipeTotals(r) {
     t.f += ((x.unit && x.unit.f) || 0) * f;
   }
   const serves = Math.max(1, (r && r.serves) || 1);
+  // derive the per-serve row FIRST and total from it, so per × serves === total
+  // (the old shape rounded total and per independently: 500 total, 167 per,
+  // 167 × 3 = 501 ≠ 500)
+  const per = { kcal: r1(t.kcal / serves), p: r1(t.p / serves), c: r1(t.c / serves), f: r1(t.f / serves) };
   return {
-    total: { kcal: r0(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) },
-    per: { kcal: r0(t.kcal / serves), p: r1(t.p / serves), c: r1(t.c / serves), f: r1(t.f / serves) },
+    total: { kcal: r0(per.kcal * serves), p: r1(per.p * serves), c: r1(per.c * serves), f: r1(per.f * serves) },
+    per,
   };
 }
 /** the recipe as something the add-food sheet can log: macros per serve */
@@ -528,7 +542,7 @@ export function addWater(ml, key = dayKey()) {
 export function waterSeries(n = 14) {
   const out = [];
   for (let i = n - 1; i >= 0; i--) {
-    const k = dayKey(new Date(Date.now() - i * 864e5));
+    const k = daysAgoKey(i);
     out.push({ key: k, ml: waterFor(k) });
   }
   return out;
@@ -589,12 +603,15 @@ export function endFast(endedAt = Date.now()) {
   const f = getFasting();
   if (!f.active) return null;
   const end = Math.max(f.active.startedAt, Number(endedAt) || Date.now());
-  const actualHours = Math.round(((end - f.active.startedAt) / 36e5) * 10) / 10;
+  const rawHours = (end - f.active.startedAt) / 36e5;
+  const actualHours = Math.round(rawHours * 10) / 10;
   const rec = {
     ...f.active,
     endedAt: end,
     actualHours,
-    completed: actualHours >= f.active.targetHours,
+    // complete = the UNROUNDED duration reached the target: a 15.96h fast
+    // against a 16h target must not round to 16.0 and report complete
+    completed: rawHours >= f.active.targetHours,
   };
   f.history.unshift(rec);
   if (f.history.length > 60) f.history.length = 60;
@@ -611,7 +628,7 @@ export function getCheckin(key = dayKey()) { return (state.checkins || {})[key] 
 export function checkinSeries(n = 14) {
   const out = [];
   for (let i = n - 1; i >= 0; i--) {
-    const k = dayKey(new Date(Date.now() - i * 864e5));
+    const k = daysAgoKey(i);
     const c = getCheckin(k);
     if (c) out.push({ key: k, ...c });
   }
@@ -693,7 +710,11 @@ export function frequentFoods(n = 6) {
 export function usuals() { return (state.settings || {}).usuals || []; }
 export function saveUsual(name, meal, items) {
   state.settings = state.settings || {};
-  const sum = (f) => Math.round(items.reduce((a, e) => a + (e[f] || 0), 0));
+  // kcal whole, macros to 1 decimal — the old Math.round() stored p/c/f as
+  // whole grams while the rest of the app works in tenths
+  const sum = (f) => f === 'kcal'
+    ? Math.round(items.reduce((a, e) => a + (e[f] || 0), 0))
+    : Math.round(items.reduce((a, e) => a + (e[f] || 0), 0) * 10) / 10;
   const u = {
     id: 'u' + Date.now().toString(36),
     name: String(name || 'Usual meal').slice(0, 40),
@@ -837,7 +858,7 @@ export function recentDailyFeel(days = 14) {
   const out = [];
   const f = state.feel || {};
   for (let i = 0; i < days; i++) {
-    const k = dayKey(new Date(Date.now() - i * 864e5));
+    const k = daysAgoKey(i);
     if (Number.isInteger(f[k])) out.push({ key: k, score: f[k] });
   }
   return out;

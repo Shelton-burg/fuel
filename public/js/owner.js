@@ -56,7 +56,9 @@ $('#btn-refresh').addEventListener('click', () => { loadStats().catch(() => {});
 async function enterDashboard(email) {
   $('#auth-wrap').classList.add('hidden');
   $('#dash').classList.remove('hidden');
-  if (email) $('#dash-email').textContent = esc(email);
+  // textContent never parses HTML — double-escaping with esc() showed literal
+  // &amp; etc. for any email containing special characters
+  if (email) $('#dash-email').textContent = email;
   try { await loadStats(); await loadUsers(); } catch {}
   setInterval(() => { loadStats().catch(() => {}); loadUsers().catch(() => {}); }, 60 * 1000);
 }
