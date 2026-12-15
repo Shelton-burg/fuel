@@ -98,8 +98,10 @@ export function dayKey(d = new Date()) {
 export function fmtDate(key) {
   const [y, m, d] = key.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  const today = dayKey(); 
-  const yest = dayKey(new Date(Date.now() - 864e5));
+  const today = dayKey();
+  // yesterday via calendar arithmetic, NOT -864e5: a fixed 24h subtraction drifts
+  // across DST transitions and can resolve to "today" or "two days ago" in local time.
+  const yest = dayKey(new Date(new Date().setDate(new Date().getDate() - 1)));
   if (key === today) return 'Today';
   if (key === yest) return 'Yesterday';
   if (dt.getFullYear() !== new Date().getFullYear()) {
