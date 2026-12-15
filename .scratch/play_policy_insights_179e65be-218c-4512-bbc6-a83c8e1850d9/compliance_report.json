@@ -1,0 +1,65 @@
+{
+    "data_safety_mismatches": [],
+    "findings": [
+        {
+            "evidence": "app.js wires btn-delete-account -> POST /api/auth/delete-account/request (emailed one-time token) -> /delete-account?token=... confirm page -> POST /api/auth/delete-account, which deletes the server-side user record, the synced blob and analytics (v62). Deletion is not a local-only clear.\n\n**Critic Verification**: Automatically verified (bypassed critic review). (Confidence: High)",
+            "files_involved": [
+                "android/app/src/main/assets/public/delete-account.html",
+                "android/app/src/main/assets/public/js/app.js"
+            ],
+            "finding_id": "13",
+            "issue_summary": "In-app account deletion implemented (compliant) \u2014 register the deletion URL in Play Console",
+            "policy_id": "account_deletion",
+            "recommendation": "In Play Console > App content > Data deletion: enter the web URL https://fuel-c6if.onrender.com/delete-account. Keep the in-app path discoverable under Settings > Account.",
+            "severity": "SUGGESTION"
+        },
+        {
+            "evidence": "boot.js renders a sign-in/register gate before any app data is shown and /api/auth/me rejects anonymous sessions (401). Features behind auth: logs, coach, sync, analytics events.\n\n**Critic Verification**: boot.js gates all app data behind /api/auth/me (401 without a session) and renders the sign-in/register screen \u2014 a genuine login wall. Play Console reviewer credentials (dedicated account) plus the data-deletion URL are required before submission. (Confidence: High)",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/analytics.js",
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/js/boot.js"
+            ],
+            "finding_id": "12",
+            "issue_summary": "Login wall detected \u2014 submit reviewer demo credentials in Play Console",
+            "policy_id": "login_credentials",
+            "recommendation": "In Play Console > App content > App access: choose 'Some functionality is restricted' and provide a non-expiring reviewer account (dedicated test account, never a real user's) plus the account-deletion URL https://fuel-c6if.onrender.com/delete-account.",
+            "severity": "IMPORTANT"
+        }
+    ],
+    "manual_review": [],
+    "metadata": {
+        "app_id": "fuel-android",
+        "overall_compliance": "Needs review",
+        "scan_date": "2026-11-26T08:16:21.266727"
+    },
+    "suggested_declaration": {
+        "collected_data": [
+            {
+                "data_type": "Email address",
+                "linked_to_user": true,
+                "purpose": "App functionality (account login + reset email)"
+            },
+            {
+                "data_type": "Fitness info",
+                "linked_to_user": true,
+                "purpose": "App functionality (coaching + encrypted sync)"
+            },
+            {
+                "data_type": "In-app search history",
+                "linked_to_user": false,
+                "purpose": "App functionality (food search)"
+            },
+            {
+                "data_type": "Other info",
+                "linked_to_user": true,
+                "purpose": "App functionality (encrypted cloud backup)"
+            },
+            {
+                "data_type": "User IDs",
+                "linked_to_user": true,
+                "purpose": "App functionality (account login + encrypted sync)"
+            }
+        ]
+    }
+}

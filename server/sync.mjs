@@ -83,22 +83,28 @@ export async function readSync(slot = DEFAULT_SLOT) {
   return { blob: parsed.blob || null, keyHash: parsed.k || null, updatedAt: parsed.u || null };
 }
 
-export async function writeSync(blob, keyHash, slot = DEFAULT_SLOT) {
+export async function writeSync(blob, keyHash, slot = DEFAULT_SLOT, base = null) {
   if (db.active()) {
     const cur = await db.getBlob(uidKey(slot));
     if (cur && cur.keyHash && cur.keyHash !== keyHash) { const e = new Error('key_mismatch'); throw e; }
+    // optimistic concurrency: if the client names the server version it last
+    // saw and the server has since moved on, refuse — otherwise a second
+    // device silently overwrites the first device's data (last-write-wins)
+    if (base && cur && cur.payload && Number(cur.updatedAt) !== Number(base)) { const e = new Error('sync_conflict'); throw e; }
     const out = await db.putBlob(uidKey(slot), { payload: blob, keyHash, updatedAt: Date.now() });
     return { updatedAt: out.updatedAt };
   }
   if (!TOKEN) {
     const cur = mem.get(slot) || {};
     if (cur.keyHash && cur.keyHash !== keyHash) { const e = new Error('key_mismatch'); throw e; }
+    if (base && cur.blob && Number(cur.updatedAt) !== Number(base)) { const e = new Error('sync_conflict'); throw e; }
     const rec = { blob, keyHash, updatedAt: Date.now() };
     mem.set(slot, rec);
     return { updatedAt: rec.updatedAt };
   }
   const cur = await readSync(slot);
   if (cur.keyHash && cur.keyHash !== keyHash) { const e = new Error('key_mismatch'); throw e; }
+  if (base && cur.blob && Number(cur.updatedAt) !== Number(base)) { const e = new Error('sync_conflict'); throw e; }
   const id = await findGist(slot);
   const updatedAt = Date.now();
   await gh('PATCH', `/gists/${id}`, { files: { [FILE]: { content: JSON.stringify({ k: keyHash, u: updatedAt, blob }) } } });
@@ -179,11 +185,12 @@ export async function deleteSlot(slot = DEFAULT_SLOT) {
     return true;
   }
   if (!TOKEN) { mem.delete(slot); autoCache.delete(slot); return true; }
-  const id = gistCache.get(slot);
-  if (id) {
-    await ghDel(`/gists/${id}`);
-    gistCache.delete(slot);
-  }
+  // always resolve the gist id — after a process restart the cache is empty
+  // and skipping the delete would leave the encrypted blob + autobak behind
+  // while telling the user their account was permanently removed
+  const id = gistCache.get(slot) || await findGist(slot);
+  await ghDel(`/gists/${id}`);
+  gistCache.delete(slot);
   return true;
 }
 

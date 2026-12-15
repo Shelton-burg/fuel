@@ -1,0 +1,63 @@
+{
+    "2": {
+        "psl_constant": "USER_ACCOUNT",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "android/app/src/main/assets/public/js/boot.js",
+            "android/app/src/main/assets/public/js/app.js",
+            "android/app/src/main/assets/public/js/analytics.js"
+        ],
+        "evidence": "boot.js POSTs {email,password} to /api/auth/register|login on the user's tap; the server (first party, https://fuel-c6if.onrender.com) stores the account and sets the fuel_sess cookie. Account id + email are transmitted only on user-initiated auth flows.",
+        "recommendation": "Declare 'Email address' and 'Name' under Data collected (Personal info) in the Play Data Safety form; mark 'Not shared', encrypted in transit, and note account deletion is available in-app.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "App functionality (account login + encrypted sync)",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_1.json",
+        "finding_id": "2"
+    },
+    "4": {
+        "psl_constant": "EMAIL",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "android/app/src/main/assets/public/js/boot.js",
+            "android/app/src/main/assets/public/js/app.js",
+            "android/app/src/main/assets/public/js/store.js"
+        ],
+        "evidence": "boot.js reads the email from the login/register form and POSTs it to /api/auth/login|register (first-party server); the session cookie identifies the account thereafter. store.js keeps the account email in local app state only.",
+        "recommendation": "Declare 'Email address' as Collected (Personal info) \u2014 Not shared, encrypted in transit, deletion available in-app.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "App functionality (account login + reset email)",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_2.json",
+        "finding_id": "4"
+    },
+    "5": {
+        "psl_constant": "IN_APP_SEARCH_HISTORY",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "android/app/src/main/assets/public/js/off.js"
+        ],
+        "evidence": "Food-search queries are sent to the first-party proxy /api/search?q= (required to answer the search \u2014 the OFF backend is CORS-blocked for browsers). A 20-entry recent-query cache is in-memory only. The transfer only happens when the user types a search.",
+        "recommendation": "Declare search terms under 'Personal info - other' as Collected (App functionality), Not shared, encrypted in transit.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "App functionality (food search)",
+        "linked_to_user": false,
+        "worker_file": "worker_data_safety_part_3.json",
+        "finding_id": "5"
+    }
+}

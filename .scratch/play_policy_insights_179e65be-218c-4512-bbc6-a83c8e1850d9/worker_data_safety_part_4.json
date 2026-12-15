@@ -1,0 +1,73 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "PERSONAL_INFO_OTHER",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection (E2EE sync) \u2014 declare under Health & fitness in the Data Safety form",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "www/js/app.js"
+      ],
+      "evidence": "Profile fields used for calorie/BMR maths are kept on-device and only transmitted inside the client-encrypted, opt-in sync blob (see sync.js encryptState - AES-GCM/PBKDF2). E2EE exemption applies; server holds ciphertext only.",
+      "recommendation": "Keep the Health & fitness + Personal info declarations in the Data Safety form; no separate action needed.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (encrypted cloud backup)",
+      "linked_to_user": true
+    },
+    {
+      "psl_constant": "OTHER_APP_PERFORMANCE",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/sync.js"
+      ],
+      "evidence": "sync_failed is a local error-code label on sync responses; no performance/diagnostic telemetry is transmitted. Analytics (analytics.js) sends only allowlisted feature-event NAMES (e.g. app_open), never performance payloads, to the first-party server.",
+      "recommendation": "None.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "FITNESS",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/train.js"
+      ],
+      "evidence": "Workout/session data is sent to the first-party server on user-initiated coach calls (coachPayload carries session aggregates so the AI can answer) and inside the encrypted opt-in sync blob. Never sent in the background.",
+      "recommendation": "Declare 'Health & fitness - Fitness' as Collected (App functionality), Not shared, encrypted in transit; deletion available via Settings > Account.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (coaching + encrypted sync)",
+      "linked_to_user": true
+    },
+    {
+      "psl_constant": "WEB_BROWSING_HISTORY",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/res/layout/activity_main.xml"
+      ],
+      "evidence": "The WebView (activity_main.xml) renders the bundled local app assets (https://localhost origin) plus first-party API calls; it does not browse the open web and no browsing history is captured or transmitted.",
+      "recommendation": "None.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    }
+  ]
+}

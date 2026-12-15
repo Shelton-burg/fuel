@@ -1,0 +1,12 @@
+{
+  "10": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "train.js workout/session data feeds coachPayload() sent to /api/coach|coach/chat on user-initiated coach actions, and rides inside the AES-256-GCM encrypted opt-in sync blob (sync.js encryptState). No background transmission. Health & fitness declaration required in the Data Safety form."
+  },
+  "12": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "boot.js gates all app data behind /api/auth/me (401 without a session) and renders the sign-in/register screen \u2014 a genuine login wall. Play Console reviewer credentials (dedicated account) plus the data-deletion URL are required before submission."
+  }
+}

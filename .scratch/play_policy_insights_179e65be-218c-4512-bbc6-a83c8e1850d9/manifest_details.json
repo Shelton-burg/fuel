@@ -1,0 +1,10 @@
+{
+    "app_dir": "C:\\Users\\shelt\\fuel-android",
+    "app_label": "app_name",
+    "foreground_services": [],
+    "package_name": "fuel-android",
+    "permissions": [
+        "android.permission.INTERNET"
+    ],
+    "target_sdk": null
+}

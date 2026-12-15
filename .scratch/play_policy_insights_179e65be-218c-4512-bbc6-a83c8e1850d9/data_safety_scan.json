@@ -1,0 +1,872 @@
+{
+    "codebase_map": {
+        "all_files": [
+            [
+                ".gitignore",
+                "C:\\Users\\shelt\\fuel-android\\.gitignore",
+                "C:\\Users\\shelt\\fuel-android"
+            ],
+            [
+                "capacitor.config.json",
+                "C:\\Users\\shelt\\fuel-android\\capacitor.config.json",
+                "C:\\Users\\shelt\\fuel-android"
+            ],
+            [
+                "package-lock.json",
+                "C:\\Users\\shelt\\fuel-android\\package-lock.json",
+                "C:\\Users\\shelt\\fuel-android"
+            ],
+            [
+                "package.json",
+                "C:\\Users\\shelt\\fuel-android\\package.json",
+                "C:\\Users\\shelt\\fuel-android"
+            ],
+            [
+                ".gitignore",
+                "C:\\Users\\shelt\\fuel-android\\android\\.gitignore",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "capacitor.settings.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor.settings.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "gradle.properties",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradle.properties",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "gradlew",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradlew",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "gradlew.bat",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradlew.bat",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "keystore.properties",
+                "C:\\Users\\shelt\\fuel-android\\android\\keystore.properties",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "local.properties",
+                "C:\\Users\\shelt\\fuel-android\\android\\local.properties",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "settings.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\settings.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                "variables.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\variables.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android"
+            ],
+            [
+                ".gitignore",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\.gitignore",
+                "C:\\Users\\shelt\\fuel-android\\android\\app"
+            ],
+            [
+                "build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\app"
+            ],
+            [
+                "capacitor.build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\capacitor.build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\app"
+            ],
+            [
+                "proguard-rules.pro",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\proguard-rules.pro",
+                "C:\\Users\\shelt\\fuel-android\\android\\app"
+            ],
+            [
+                "AndroidManifest.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\AndroidManifest.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main"
+            ],
+            [
+                "capacitor.config.json",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\capacitor.config.json",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets"
+            ],
+            [
+                "capacitor.plugins.json",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\capacitor.plugins.json",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets"
+            ],
+            [
+                "cordova.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\cordova.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "cordova_plugins.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\cordova_plugins.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "delete-account.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\delete-account.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "index.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\index.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "manifest.webmanifest",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\manifest.webmanifest",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "native-bridge.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\native-bridge.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "native-init.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\native-init.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "privacy.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\privacy.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "terms.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\terms.html",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public"
+            ],
+            [
+                "styles.css",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\css\\styles.css",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\css"
+            ],
+            [
+                "icon-180.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons\\icon-180.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons"
+            ],
+            [
+                "icon-192.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons\\icon-192.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons"
+            ],
+            [
+                "icon-512.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons\\icon-512.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons"
+            ],
+            [
+                "icon-maskable-512.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons\\icon-maskable-512.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons"
+            ],
+            [
+                "icon.svg",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons\\icon.svg",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\icons"
+            ],
+            [
+                "analytics.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\analytics.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "app.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\app.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "autobak.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\autobak.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "boot.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\boot.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "charts.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\charts.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "off.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\off.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "photos.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\photos.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "plains.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\plains.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "programs.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\programs.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "recipes.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\recipes.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "store.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\store.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "sync.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\sync.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "train.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\train.js",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js"
+            ],
+            [
+                "MainActivity.java",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\java\\com\\fueltracker\\app\\MainActivity.java",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\java\\com\\fueltracker\\app"
+            ],
+            [
+                "ic_launcher_background.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable\\ic_launcher_background.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-hdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-hdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-mdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-mdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-xhdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-xhdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-xxhdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-xxhdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-xxxhdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-land-xxxhdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-hdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-hdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-mdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-mdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-xhdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-xhdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-xxhdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-xxhdpi"
+            ],
+            [
+                "splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-xxxhdpi\\splash.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-port-xxxhdpi"
+            ],
+            [
+                "ic_launcher_foreground.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-v24\\ic_launcher_foreground.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\drawable-v24"
+            ],
+            [
+                "activity_main.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\layout\\activity_main.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\layout"
+            ],
+            [
+                "ic_launcher.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-anydpi-v26"
+            ],
+            [
+                "ic_launcher_round.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher_round.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-anydpi-v26"
+            ],
+            [
+                "ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi"
+            ],
+            [
+                "ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi"
+            ],
+            [
+                "ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi"
+            ],
+            [
+                "ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-hdpi"
+            ],
+            [
+                "ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi"
+            ],
+            [
+                "ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi"
+            ],
+            [
+                "ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi"
+            ],
+            [
+                "ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-mdpi"
+            ],
+            [
+                "ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi"
+            ],
+            [
+                "ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi"
+            ],
+            [
+                "ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi"
+            ],
+            [
+                "ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xhdpi"
+            ],
+            [
+                "ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi"
+            ],
+            [
+                "ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi"
+            ],
+            [
+                "ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi"
+            ],
+            [
+                "ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxhdpi"
+            ],
+            [
+                "ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi"
+            ],
+            [
+                "ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher_background.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi"
+            ],
+            [
+                "ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher_foreground.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi"
+            ],
+            [
+                "ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher_round.png",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\mipmap-xxxhdpi"
+            ],
+            [
+                "ic_launcher_background.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values\\ic_launcher_background.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values"
+            ],
+            [
+                "strings.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values\\strings.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values"
+            ],
+            [
+                "styles.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values\\styles.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values"
+            ],
+            [
+                "config.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\xml\\config.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\xml"
+            ],
+            [
+                "file_paths.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\xml\\file_paths.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\xml"
+            ],
+            [
+                "build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\build.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins"
+            ],
+            [
+                "cordova.variables.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\cordova.variables.gradle",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins"
+            ],
+            [
+                "AndroidManifest.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\AndroidManifest.xml",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main"
+            ],
+            [
+                ".gitkeep",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\java\\.gitkeep",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\java"
+            ],
+            [
+                ".gitkeep",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\res\\.gitkeep",
+                "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\res"
+            ],
+            [
+                "gradle-wrapper.jar",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradle\\wrapper\\gradle-wrapper.jar",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradle\\wrapper"
+            ],
+            [
+                "gradle-wrapper.properties",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradle\\wrapper\\gradle-wrapper.properties",
+                "C:\\Users\\shelt\\fuel-android\\android\\gradle\\wrapper"
+            ],
+            [
+                "Fuel-release-1.0.0-vc1.aab",
+                "C:\\Users\\shelt\\fuel-android\\deliverables\\Fuel-release-1.0.0-vc1.aab",
+                "C:\\Users\\shelt\\fuel-android\\deliverables"
+            ],
+            [
+                "Fuel-release-1.0.0-vc1.apk",
+                "C:\\Users\\shelt\\fuel-android\\deliverables\\Fuel-release-1.0.0-vc1.apk",
+                "C:\\Users\\shelt\\fuel-android\\deliverables"
+            ],
+            [
+                "native-bridge.js",
+                "C:\\Users\\shelt\\fuel-android\\native\\native-bridge.js",
+                "C:\\Users\\shelt\\fuel-android\\native"
+            ],
+            [
+                "native-init.js",
+                "C:\\Users\\shelt\\fuel-android\\native\\native-init.js",
+                "C:\\Users\\shelt\\fuel-android\\native"
+            ],
+            [
+                "PLAY-CHECKLIST.md",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\PLAY-CHECKLIST.md",
+                "C:\\Users\\shelt\\fuel-android\\play-assets"
+            ],
+            [
+                "data-safety.md",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\data-safety.md",
+                "C:\\Users\\shelt\\fuel-android\\play-assets"
+            ],
+            [
+                "feature-graphic-1024x500.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\feature-graphic-1024x500.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets"
+            ],
+            [
+                "icon-512.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\icon-512.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets"
+            ],
+            [
+                "listing.md",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\listing.md",
+                "C:\\Users\\shelt\\fuel-android\\play-assets"
+            ],
+            [
+                "01-today.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots\\01-today.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots"
+            ],
+            [
+                "02-history.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots\\02-history.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots"
+            ],
+            [
+                "03-train.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots\\03-train.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots"
+            ],
+            [
+                "04-coach.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots\\04-coach.png",
+                "C:\\Users\\shelt\\fuel-android\\play-assets\\screenshots"
+            ],
+            [
+                "build-android-brand-assets.py",
+                "C:\\Users\\shelt\\fuel-android\\scripts\\build-android-brand-assets.py",
+                "C:\\Users\\shelt\\fuel-android\\scripts"
+            ],
+            [
+                "build-web.mjs",
+                "C:\\Users\\shelt\\fuel-android\\scripts\\build-web.mjs",
+                "C:\\Users\\shelt\\fuel-android\\scripts"
+            ],
+            [
+                "delete-account.html",
+                "C:\\Users\\shelt\\fuel-android\\www\\delete-account.html",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "index.html",
+                "C:\\Users\\shelt\\fuel-android\\www\\index.html",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "manifest.webmanifest",
+                "C:\\Users\\shelt\\fuel-android\\www\\manifest.webmanifest",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "native-bridge.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\native-bridge.js",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "native-init.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\native-init.js",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "privacy.html",
+                "C:\\Users\\shelt\\fuel-android\\www\\privacy.html",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "terms.html",
+                "C:\\Users\\shelt\\fuel-android\\www\\terms.html",
+                "C:\\Users\\shelt\\fuel-android\\www"
+            ],
+            [
+                "styles.css",
+                "C:\\Users\\shelt\\fuel-android\\www\\css\\styles.css",
+                "C:\\Users\\shelt\\fuel-android\\www\\css"
+            ],
+            [
+                "icon-180.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons\\icon-180.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons"
+            ],
+            [
+                "icon-192.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons\\icon-192.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons"
+            ],
+            [
+                "icon-512.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons\\icon-512.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons"
+            ],
+            [
+                "icon-maskable-512.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons\\icon-maskable-512.png",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons"
+            ],
+            [
+                "icon.svg",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons\\icon.svg",
+                "C:\\Users\\shelt\\fuel-android\\www\\icons"
+            ],
+            [
+                "analytics.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\analytics.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "app.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\app.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "autobak.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\autobak.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "boot.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\boot.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "charts.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\charts.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "off.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\off.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "photos.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\photos.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "plains.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\plains.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "programs.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\programs.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "recipes.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\recipes.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "store.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\store.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "sync.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\sync.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ],
+            [
+                "train.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js\\train.js",
+                "C:\\Users\\shelt\\fuel-android\\www\\js"
+            ]
+        ],
+        "gradles": [
+            "C:\\Users\\shelt\\fuel-android\\android\\build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor.settings.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\settings.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\variables.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\capacitor.build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\cordova.variables.gradle"
+        ],
+        "manifests": [
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\AndroidManifest.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\AndroidManifest.xml"
+        ],
+        "source_code": [
+            "C:\\Users\\shelt\\fuel-android\\package.json",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\cordova.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\cordova_plugins.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\native-bridge.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\native-init.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\analytics.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\app.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\autobak.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\boot.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\charts.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\off.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\photos.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\plains.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\programs.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\recipes.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\store.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\sync.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\assets\\public\\js\\train.js",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\java\\com\\fueltracker\\app\\MainActivity.java",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\layout\\activity_main.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values\\ic_launcher_background.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values\\strings.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\values\\styles.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\xml\\config.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\res\\xml\\file_paths.xml",
+            "C:\\Users\\shelt\\fuel-android\\native\\native-bridge.js",
+            "C:\\Users\\shelt\\fuel-android\\native\\native-init.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\native-bridge.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\native-init.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\analytics.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\app.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\autobak.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\boot.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\charts.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\off.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\photos.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\plains.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\programs.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\recipes.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\store.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\sync.js",
+            "C:\\Users\\shelt\\fuel-android\\www\\js\\train.js"
+        ]
+    },
+    "data_safety_scan": {
+        "data_sources": {
+            "EMAIL": [
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: .email)",
+                "android\\app\\src\\main\\assets\\public\\js\\boot.js (Pattern: .email)",
+                "android\\app\\src\\main\\assets\\public\\js\\store.js (Pattern: .email)",
+                "www\\js\\app.js (Pattern: .email)",
+                "www\\js\\boot.js (Pattern: .email)",
+                "www\\js\\store.js (Pattern: .email)"
+            ],
+            "FILES_AND_DOCS": [
+                "android\\app\\src\\main\\assets\\public\\js\\analytics.js (Pattern: sessionStorage)",
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: localStorage)",
+                "android\\app\\src\\main\\assets\\public\\js\\autobak.js (Pattern: localStorage)",
+                "android\\app\\src\\main\\assets\\public\\js\\store.js (Pattern: localStorage)",
+                "android\\app\\src\\main\\assets\\public\\js\\sync.js (Pattern: localStorage)",
+                "android\\app\\src\\main\\assets\\public\\native-bridge.js (Pattern: localStorage)",
+                "native\\native-bridge.js (Pattern: localStorage)",
+                "www\\js\\analytics.js (Pattern: sessionStorage)",
+                "www\\js\\app.js (Pattern: localStorage)",
+                "www\\js\\autobak.js (Pattern: localStorage)",
+                "www\\js\\store.js (Pattern: localStorage)",
+                "www\\js\\sync.js (Pattern: localStorage)",
+                "www\\native-bridge.js (Pattern: localStorage)"
+            ],
+            "FITNESS": [
+                "android\\app\\src\\main\\assets\\public\\js\\train.js (Pattern: Workout)",
+                "www\\js\\train.js (Pattern: Workout)"
+            ],
+            "IN_APP_SEARCH_HISTORY": [
+                "android\\app\\src\\main\\assets\\public\\js\\off.js (Pattern: search_term)",
+                "www\\js\\off.js (Pattern: search_term)"
+            ],
+            "MEDIA": [
+                "android\\app\\src\\main\\assets\\public\\js\\photos.js (Pattern: image/*)",
+                "www\\js\\photos.js (Pattern: image/*)"
+            ],
+            "MUSIC": [
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: track)",
+                "android\\app\\src\\main\\java\\com\\fueltracker\\app\\MainActivity.java (Pattern: track)",
+                "android\\app\\src\\main\\res\\values\\strings.xml (Pattern: track)",
+                "package.json (Pattern: track)",
+                "www\\js\\app.js (Pattern: track)"
+            ],
+            "OTHER_APP_PERFORMANCE": [
+                "android\\app\\src\\main\\assets\\public\\js\\sync.js (Pattern: sync_failed)",
+                "www\\js\\sync.js (Pattern: sync_failed)"
+            ],
+            "PERSONAL_INFO_OTHER": [
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: sex)",
+                "android\\app\\src\\main\\assets\\public\\js\\store.js (Pattern: sex)",
+                "www\\js\\app.js (Pattern: sex)",
+                "www\\js\\store.js (Pattern: sex)"
+            ],
+            "PHOTOS": [
+                "android\\app\\src\\main\\assets\\public\\js\\photos.js (Pattern: image/*)",
+                "www\\js\\photos.js (Pattern: image/*)"
+            ],
+            "USER_ACCOUNT": [
+                "android\\app\\src\\main\\assets\\public\\js\\analytics.js (Pattern: credentials)",
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: credentials)",
+                "android\\app\\src\\main\\assets\\public\\js\\boot.js (Pattern: login)",
+                "android\\app\\src\\main\\assets\\public\\native-bridge.js (Pattern: login)",
+                "native\\native-bridge.js (Pattern: login)",
+                "www\\js\\analytics.js (Pattern: credentials)",
+                "www\\js\\app.js (Pattern: credentials)",
+                "www\\js\\boot.js (Pattern: login)",
+                "www\\native-bridge.js (Pattern: login)"
+            ],
+            "WEB_BROWSING_HISTORY": [
+                "android\\app\\src\\main\\res\\layout\\activity_main.xml (Pattern: WebView)"
+            ]
+        },
+        "disclosure": {
+            "-": [
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: privacy)",
+                "www\\js\\app.js (Pattern: privacy)"
+            ]
+        },
+        "network_transmission": {
+            "-": [
+                "android\\app\\src\\main\\assets\\public\\js\\analytics.js (Pattern: fetch)",
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: fetch)",
+                "android\\app\\src\\main\\assets\\public\\js\\autobak.js (Pattern: fetch)",
+                "android\\app\\src\\main\\assets\\public\\js\\boot.js (Pattern: fetch)",
+                "android\\app\\src\\main\\assets\\public\\js\\off.js (Pattern: fetch)",
+                "android\\app\\src\\main\\assets\\public\\js\\sync.js (Pattern: fetch)",
+                "android\\app\\src\\main\\assets\\public\\native-bridge.js (Pattern: fetch)",
+                "native\\native-bridge.js (Pattern: fetch)",
+                "www\\js\\analytics.js (Pattern: fetch)",
+                "www\\js\\app.js (Pattern: fetch)",
+                "www\\js\\autobak.js (Pattern: fetch)",
+                "www\\js\\boot.js (Pattern: fetch)",
+                "www\\js\\off.js (Pattern: fetch)",
+                "www\\js\\sync.js (Pattern: fetch)",
+                "www\\native-bridge.js (Pattern: fetch)"
+            ]
+        }
+    },
+    "found_urls": [],
+    "semantic_files": {
+        "CONFIG": [
+            "config.xml"
+        ],
+        "OTHER_APP_PERFORMANCE": [
+            "sync.js",
+            "sync.js"
+        ],
+        "PHOTOS": [
+            "photos.js",
+            "photos.js"
+        ]
+    }
+}

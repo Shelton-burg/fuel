@@ -1,0 +1,65 @@
+{
+    "APP_DIR": "C:\\Users\\shelt\\fuel-android",
+    "APP_NAME": "app_name",
+    "GOAL_NAME": "data_safety_part_2",
+    "PACKAGE_NAME": "fuel-android",
+    "REPO_ROOT": "C:\\Users\\shelt\\AppData\\Local\\hermes\\skills\\android\\play-policy-insights",
+    "TARGET_SDK": null,
+    "TEMP_DIR": "C:\\Users\\shelt\\fuel\\.scratch\\play_policy_insights_179e65be-218c-4512-bbc6-a83c8e1850d9",
+    "data_sources": {
+        "EMAIL": {
+            "description": "A user\u2019s email address.",
+            "findings": [
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: .email)",
+                "android\\app\\src\\main\\assets\\public\\js\\boot.js (Pattern: .email)",
+                "android\\app\\src\\main\\assets\\public\\js\\store.js (Pattern: .email)"
+            ]
+        },
+        "MUSIC": {
+            "description": "A user\u2019s music files.",
+            "findings": [
+                "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: track)",
+                "android\\app\\src\\main\\java\\com\\fueltracker\\app\\MainActivity.java (Pattern: track)",
+                "android\\app\\src\\main\\res\\values\\strings.xml (Pattern: track)"
+            ]
+        }
+    },
+    "disclosure": [
+        "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: privacy)",
+        "www\\js\\app.js (Pattern: privacy)"
+    ],
+    "found_urls": [],
+    "network_transmission": {
+        "-": [
+            "android\\app\\src\\main\\assets\\public\\js\\analytics.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\autobak.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\boot.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\off.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\sync.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\native-bridge.js (Pattern: fetch)",
+            "native\\native-bridge.js (Pattern: fetch)",
+            "www\\js\\analytics.js (Pattern: fetch)",
+            "www\\js\\app.js (Pattern: fetch)",
+            "www\\js\\autobak.js (Pattern: fetch)",
+            "www\\js\\boot.js (Pattern: fetch)",
+            "www\\js\\off.js (Pattern: fetch)",
+            "www\\js\\sync.js (Pattern: fetch)",
+            "www\\native-bridge.js (Pattern: fetch)"
+        ]
+    },
+    "requested_permissions": {},
+    "semantic_files": {
+        "CONFIG": [
+            "config.xml"
+        ],
+        "OTHER_APP_PERFORMANCE": [
+            "sync.js",
+            "sync.js"
+        ],
+        "PHOTOS": [
+            "photos.js",
+            "photos.js"
+        ]
+    }
+}

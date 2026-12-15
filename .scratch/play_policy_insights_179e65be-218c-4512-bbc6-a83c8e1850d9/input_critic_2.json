@@ -1,0 +1,35 @@
+{
+    "10": {
+        "psl_constant": "FITNESS",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "android/app/src/main/assets/public/js/train.js"
+        ],
+        "evidence": "Workout/session data is sent to the first-party server on user-initiated coach calls (coachPayload carries session aggregates so the AI can answer) and inside the encrypted opt-in sync blob. Never sent in the background.",
+        "recommendation": "Declare 'Health & fitness - Fitness' as Collected (App functionality), Not shared, encrypted in transit; deletion available via Settings > Account.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "App functionality (coaching + encrypted sync)",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_4.json",
+        "finding_id": "10"
+    },
+    "12": {
+        "policy_id": "login_credentials",
+        "issue_summary": "Login wall detected \u2014 submit reviewer demo credentials in Play Console",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "android/app/src/main/assets/public/js/boot.js",
+            "android/app/src/main/assets/public/js/app.js",
+            "android/app/src/main/assets/public/js/analytics.js"
+        ],
+        "evidence": "boot.js renders a sign-in/register gate before any app data is shown and /api/auth/me rejects anonymous sessions (401). Features behind auth: logs, coach, sync, analytics events.",
+        "recommendation": "In Play Console > App content > App access: choose 'Some functionality is restricted' and provide a non-expiring reviewer account (dedicated test account, never a real user's) plus the account-deletion URL https://fuel-c6if.onrender.com/delete-account.",
+        "worker_file": "worker_user_account.json",
+        "finding_id": "12"
+    }
+}

@@ -34,7 +34,11 @@ export async function pinRecord(pin) {
 export async function pinMatches(pin, rec) {
   if (!rec || !rec.s || !rec.h) return false;
   try {
-    const key = await derivePinKey(pin, unb64(rec.s), rec.i || PIN_ITERATIONS);
+    // Clamp the stored iteration count: a tampered record with i=1 would make
+    // the PIN trivially brute-forceable, and a huge i would freeze the boot
+    // screen in a multi-billion-iteration deriveKey.
+    const iter = Math.min(Math.max(Number(rec.i) || PIN_ITERATIONS, PIN_ITERATIONS), 1000000);
+    const key = await derivePinKey(pin, unb64(rec.s), iter);
     const raw = await crypto.subtle.exportKey('raw', key);
     const mine = b64(raw);
     const theirs = String(rec.h);
@@ -49,7 +53,11 @@ export async function pinMatches(pin, rec) {
 
 /* ── network error detection ── */
 export function isNetworkError(e) {
-  return e instanceof TypeError;
+  // fetch aborts/timeouts surface as DOMException (AbortError/TimeoutError),
+  // NOT TypeError — missing them meant transient failures were classed as
+  // permanent and the reconnect flusher never retried (silent data loss).
+  if (e instanceof TypeError) return true;
+  return typeof DOMException !== 'undefined' && e instanceof DOMException;
 }
 
 /* ── device caches (session + PIN) ── */
@@ -105,8 +113,25 @@ export function clearPinCache(uid) {
   lsDel(PIN_CACHE_PREFIX + uid);
 }
 
-// sign-out: the device forgets the cached session AND every offline PIN
-export function clearOfflineCaches() {
+// sign-out: the device forgets the cached session, every offline PIN, and the
+// device-local IndexedDB stores (backup mirror + progress photos). The mirror
+// is NOT user-scoped — leaving it meant the next account to sign in on this
+// device could see the previous user's meals restored from it.
+function clearIdb(name) {
+  try {
+    return new Promise((resolve) => {
+      const rq = indexedDB.deleteDatabase(name);
+      rq.onsuccess = rq.onerror = rq.onblocked = () => resolve();
+    });
+  } catch { return Promise.resolve(); }
+}
+export async function clearOfflineCaches() {
   clearUserCache();
   for (const k of lsKeys()) if (k.startsWith(PIN_CACHE_PREFIX)) lsDel(k);
+  // backup bookkeeping of the previous user — pending flags and last-push
+  // timestamps must not carry into the next session
+  lsDel('fuel-autobak-meta');
+  lsDel('fuel-sync-meta');
+  await clearIdb('fuel-mirror');
+  await clearIdb('fuel-photos');
 }

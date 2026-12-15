@@ -1,0 +1,57 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "IN_APP_SEARCH_HISTORY",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/off.js"
+      ],
+      "evidence": "Food-search queries are sent to the first-party proxy /api/search?q= (required to answer the search \u2014 the OFF backend is CORS-blocked for browsers). A 20-entry recent-query cache is in-memory only. The transfer only happens when the user types a search.",
+      "recommendation": "Declare search terms under 'Personal info - other' as Collected (App functionality), Not shared, encrypted in transit.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (food search)",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "PHOTOS",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/photos.js"
+      ],
+      "evidence": "Progress photos are read via image/* input and stored in IndexedDB 'fuel-photos' on-device only; no upload path exists in photos.js. The label-scan camera flow is not enabled in this build (no CAMERA permission declared in the manifest).",
+      "recommendation": "If a future release enables label photos, declare Photos as Collected (user-initiated, app functionality). Not required for v1.0.0.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "PERSONAL_INFO_OTHER",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection (E2EE sync) \u2014 declare under Health & fitness in the Data Safety form",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/js/store.js"
+      ],
+      "evidence": "The body profile (age/sex for calorie maths) is stored locally and only leaves the device inside the AES-256-GCM encrypted sync blob (PBKDF2 150k, user-chosen key; opt-in cloud backup) \u2014 the developer cannot read it (E2EE exemption).",
+      "recommendation": "Covered by the Health & fitness declaration in the Data Safety form; mark sync data encrypted (it is, client-side) and note deletion wipes the blob.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (encrypted cloud backup)",
+      "linked_to_user": true
+    }
+  ]
+}

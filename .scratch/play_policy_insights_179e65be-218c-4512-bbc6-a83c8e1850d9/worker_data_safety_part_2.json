@@ -1,0 +1,43 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "MUSIC",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only) \u2014 false positive pruned",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/java/com/fueltracker/app/MainActivity.java",
+        "android/app/src/main/assets/public/res/values/strings.xml"
+      ],
+      "evidence": "The 'track' pattern matches words like 'tracker'/'tracking'/'streak' in UI copy and the app title \u2014 no music files, audio APIs, MediaPlayer or storage of audio are present. Semantic grounding: not MUSIC.",
+      "recommendation": "None \u2014 no music data is handled.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "EMAIL",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/boot.js",
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/js/store.js"
+      ],
+      "evidence": "boot.js reads the email from the login/register form and POSTs it to /api/auth/login|register (first-party server); the session cookie identifies the account thereafter. store.js keeps the account email in local app state only.",
+      "recommendation": "Declare 'Email address' as Collected (Personal info) \u2014 Not shared, encrypted in transit, deletion available in-app.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (account login + reset email)",
+      "linked_to_user": true
+    }
+  ]
+}

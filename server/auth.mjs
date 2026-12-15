@@ -185,6 +185,11 @@ export function readToken(tok) {
     if (sig.length !== want.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
     const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (!p.uid || !p.exp || p.exp < Date.now()) return null;
+    // Session tokens NEVER carry a purpose. Reset ('reset') and delete ('delete')
+    // tokens are single-purpose: accepting one here would let an emailed link
+    // double as a full session (their missing `v` matches any account whose
+    // sessionVersion is still 1 — see cookieUser/requireUser).
+    if (p.purpose) return null;
     return p;
   } catch { return null; }
 }
@@ -522,9 +527,12 @@ export async function verifyEmail(id, code) {
 }
 
 /* ── middleware + rate limit ─────────────────────────────────────────── */
-export function currentUser(req) {
-  const t = readToken(parseCookies(req)[COOKIE]);
-  return t ? t.uid : null;
+/** Uid of the session-cookie user, or null. Same revocation rules as
+    cookieUser — a password reset bumps sessionVersion and this stops
+    returning the uid for the old cookie. */
+export async function currentUser(req) {
+  const u = await cookieUser(req);
+  return u ? u.id : null;
 }
 
 /** user authenticated by a bearer API token — null otherwise (tampered,

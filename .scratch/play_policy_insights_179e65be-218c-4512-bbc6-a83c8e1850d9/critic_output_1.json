@@ -1,0 +1,17 @@
+{
+  "2": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "boot.js (assets/public/js/boot.js) renders the sign-in gate and POSTs {email,password} to /api/auth/login|register on form submit; the first-party server sets the fuel_sess cookie. Transfer is strictly user-initiated and first-party \u2014 Case 3 classification is correct; the only requirement is the Play Data Safety declaration."
+  },
+  "4": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Same auth flow as USER_ACCOUNT: the email entered in boot.js's form is transmitted to the first-party /api/auth/* endpoints on user action; store.js keeps it in local app state. Declaration requirement is real."
+  },
+  "5": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "off.js sends typed queries to the first-party proxy /api/search?q= (the only CORS-viable path to OFF); session query cache is in-memory only. User-initiated, first-party \u2014 declare search terms under Personal info > Other."
+  }
+}

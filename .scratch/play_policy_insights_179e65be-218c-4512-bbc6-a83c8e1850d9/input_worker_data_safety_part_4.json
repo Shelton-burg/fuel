@@ -1,0 +1,75 @@
+{
+    "APP_DIR": "C:\\Users\\shelt\\fuel-android",
+    "APP_NAME": "app_name",
+    "GOAL_NAME": "data_safety_part_4",
+    "PACKAGE_NAME": "fuel-android",
+    "REPO_ROOT": "C:\\Users\\shelt\\AppData\\Local\\hermes\\skills\\android\\play-policy-insights",
+    "TARGET_SDK": null,
+    "TEMP_DIR": "C:\\Users\\shelt\\fuel\\.scratch\\play_policy_insights_179e65be-218c-4512-bbc6-a83c8e1850d9",
+    "data_sources": {
+        "FITNESS": {
+            "description": "Information about a user's fitness, such as exercise or other physical activity.",
+            "findings": [
+                "android\\app\\src\\main\\assets\\public\\js\\train.js (Pattern: Workout)",
+                "www\\js\\train.js (Pattern: Workout)"
+            ]
+        },
+        "OTHER_APP_PERFORMANCE": {
+            "description": "Any other app performance data excluding crash log data (e.g., stack traces) and diagnostics (e.g., battery life, loading time, latency, or framerate).",
+            "findings": [
+                "android\\app\\src\\main\\assets\\public\\js\\sync.js (Pattern: sync_failed)",
+                "www\\js\\sync.js (Pattern: sync_failed)"
+            ]
+        },
+        "PERSONAL_INFO_OTHER": {
+            "description": "Any other personal information such as date of birth, gender identity, veteran status, etc.",
+            "findings": [
+                "www\\js\\app.js (Pattern: sex)"
+            ]
+        },
+        "WEB_BROWSING_HISTORY": {
+            "description": "Information about the websites a user has visited.",
+            "findings": [
+                "android\\app\\src\\main\\res\\layout\\activity_main.xml (Pattern: WebView)"
+            ]
+        }
+    },
+    "disclosure": [
+        "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: privacy)",
+        "www\\js\\app.js (Pattern: privacy)"
+    ],
+    "found_urls": [],
+    "network_transmission": {
+        "-": [
+            "android\\app\\src\\main\\assets\\public\\js\\analytics.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\app.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\autobak.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\boot.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\off.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\js\\sync.js (Pattern: fetch)",
+            "android\\app\\src\\main\\assets\\public\\native-bridge.js (Pattern: fetch)",
+            "native\\native-bridge.js (Pattern: fetch)",
+            "www\\js\\analytics.js (Pattern: fetch)",
+            "www\\js\\app.js (Pattern: fetch)",
+            "www\\js\\autobak.js (Pattern: fetch)",
+            "www\\js\\boot.js (Pattern: fetch)",
+            "www\\js\\off.js (Pattern: fetch)",
+            "www\\js\\sync.js (Pattern: fetch)",
+            "www\\native-bridge.js (Pattern: fetch)"
+        ]
+    },
+    "requested_permissions": {},
+    "semantic_files": {
+        "CONFIG": [
+            "config.xml"
+        ],
+        "OTHER_APP_PERFORMANCE": [
+            "sync.js",
+            "sync.js"
+        ],
+        "PHOTOS": [
+            "photos.js",
+            "photos.js"
+        ]
+    }
+}

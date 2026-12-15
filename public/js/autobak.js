@@ -62,7 +62,9 @@ function idb() {
 async function mirrorWrite(state) {
   try {
     const db = await idb();
-    await new Promise((res, rej) => { const tx = db.transaction(MIRROR_STORE, 'readwrite'); tx.objectStore(MIRROR_STORE).put(state, MIRROR_KEY); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    // wrap with a timestamp so boot() can compare the mirror against the
+    // cloud backup and never restore a stale mirror over newer cloud data
+    await new Promise((res, rej) => { const tx = db.transaction(MIRROR_STORE, 'readwrite'); tx.objectStore(MIRROR_STORE).put({ t: Date.now(), state }, MIRROR_KEY); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
     db.close();
   } catch {}
 }
@@ -71,7 +73,10 @@ async function mirrorRead() {
     const db = await idb();
     const v = await new Promise((res, rej) => { const tx = db.transaction(MIRROR_STORE, 'readonly'); const q = tx.objectStore(MIRROR_STORE).get(MIRROR_KEY); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); });
     db.close();
-    return v;
+    if (!v) return null;
+    // legacy shape (pre-v73): the raw state with no timestamp — treat as ts 0
+    if (v.state) return { state: v.state, ts: v.t || 0 };
+    return { state: v, ts: 0 };
   } catch { return null; }
 }
 export async function clearMirror() {
@@ -101,12 +106,12 @@ export async function pushNow(state = getState(), opts = {}) {
   pushing = true;
   dirty = false;
   try {
-    const r = await fetch('/api/autobak' + slotQS(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state }),
-    });
+    const body = JSON.stringify({ state });
+    const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body };
+    if (opts.keepalive && body.length < 60000) init.keepalive = true; // keepalive rejects >64KB bodies
+    const r = await fetch('/api/autobak' + slotQS(), init);
     const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { setMeta({ err: 'session_expired', pending: false }); return { ok: false, error: 'Session expired — sign in again.' }; }
     if (!r.ok || !j.ok) throw new Error(j.message || 'Backup failed');
     setMeta({ last: Date.now(), err: null, pending: false });
     return { ok: true, updatedAt: j.updatedAt };
@@ -145,11 +150,20 @@ export async function boot({ demo } = {}) {
     try {
       const st = getState();
       if (st && !hasAnyData(st) && !((st.meta || {}).resetAt)) {
+        // fetch BOTH candidates and restore the newest — a stale device mirror
+        // must never shadow a newer cloud backup (e.g. after a logout that
+        // left the mirror behind, or a partial local write)
         const m = await mirrorRead();
-        if (m && hasAnyData(m)) { adoptState(m); report.restoredFrom = 'device'; }
-        else {
-          const r = await autoPull();
-          if (r && r.state && hasAnyData(r.state)) { adoptState(r.state); report.updatedAt = r.updatedAt; report.restoredFrom = 'cloud'; }
+        const r = await autoPull();
+        const mir = (m && m.state && hasAnyData(m.state)) ? m : null;
+        const cloud = (r && r.state && hasAnyData(r.state)) ? r : null;
+        if (mir && !cloud) { adoptState(mir.state); report.restoredFrom = 'device'; }
+        else if (cloud && !mir) { adoptState(cloud.state); report.updatedAt = cloud.updatedAt; report.restoredFrom = 'cloud'; }
+        else if (mir && cloud) {
+          const mts = Number(mir.ts) || 0;
+          const cts = Number(cloud.updatedAt) || 0;
+          if (mts >= cts) { adoptState(mir.state); report.restoredFrom = 'device'; }
+          else { adoptState(cloud.state); report.updatedAt = cloud.updatedAt; report.restoredFrom = 'cloud'; }
         }
       }
     } catch (e) { report.err = e.message; }
@@ -166,12 +180,12 @@ function hookFlush() {
     if (isDemo()) return;
     const st = getState();
     if (!st || !hasAnyData(st)) return;
-    const body = JSON.stringify({ state: st });
-    try {
-      const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body };
-      if (opts.keepalive && body.length < 60000) init.keepalive = true; // keepalive rejects >64KB bodies
-      fetch('/api/autobak' + slotQS(), init).catch(() => {});
-    } catch {}
+    // Route through pushNow instead of a raw fetch: visibilitychange and
+    // pagehide can fire back-to-back with a debounced push mid-flight, and
+    // two unguarded POSTs could regress the server to the OLDER snapshot
+    // (last-write-wins). pushNow serialises via the `pushing` guard and
+    // re-pushes the latest state when it was busy.
+    pushNow(st, { force: true, keepalive: !!opts.keepalive });
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush({ keepalive: false }); });
   window.addEventListener('pagehide', () => flush({ keepalive: true }));

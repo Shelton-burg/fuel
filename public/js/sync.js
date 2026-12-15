@@ -5,7 +5,18 @@
 const META_KEY = 'fuel-sync-meta';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+// Chunked String.fromCharCode: spreading a large buffer into fromCharCode blows
+// the argument-count limit (RangeError) on big states — and that RangeError was
+// classed as non-network, so a large backup failed silently forever.
+const b64 = (buf) => {
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    s += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(s);
+};
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const slotQS = () => (typeof window !== 'undefined' && window.__syncSlot ? `?slot=${window.__syncSlot}` : '');
 
@@ -62,10 +73,15 @@ export async function decryptState(envStr, key) {
   let env;
   try { env = JSON.parse(envStr); } catch { throw new Error('This backup looks damaged.'); }
   if (!env || env.v !== 1 || !env.s || !env.d) throw new Error('This backup looks damaged.');
+  // The IV must be present and exactly 12 bytes. Falling back to an all-zero
+  // nonce (the old behaviour) is AES-GCM key/nonce reuse — keystream reuse and
+  // a forged-tag attack on everything ever encrypted under that key.
+  const iv = env.i ? unb64(env.i) : null;
+  if (!iv || iv.length !== 12) throw new Error('This backup looks damaged.');
   const k = await deriveKey(key, unb64(env.s));
   let plain;
   try {
-    plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: env.i ? unb64(env.i) : new Uint8Array(12) }, k, unb64(env.d));
+    plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, unb64(env.d));
   } catch {
     throw new Error('Wrong sync key — check the code and try again.');
   }
@@ -79,18 +95,30 @@ export async function pushBackup(stateObj, key) {
     const r = await fetch('/api/sync/blob' + slotQS(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ blob, keyHash: await keyHash(key) }),
+      body: JSON.stringify({ blob, keyHash: await keyHash(key), base: syncMeta().base ?? null }),
     });
     const j = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+      const err = new Error('Session expired — sign in again to back up.');
+      err.code = 'session_expired';
+      throw err;
+    }
+    if (r.status === 409) {
+      const err = new Error(j.message || 'This device is out of date with the cloud backup.');
+      err.code = 'sync_conflict';
+      throw err;
+    }
     if (!r.ok || !j.ok) {
       const err = new Error(j.message || 'Backup failed — try again in a minute.');
       err.code = j.error || 'sync_failed';
       throw err;
     }
-    setMeta({ last: Date.now(), err: null, pending: false });
+    setMeta({ last: Date.now(), err: null, pending: false, base: j.updatedAt });
     return j;
   } catch (e) {
-    // no signal: remember a push is owed — the app flushes on reconnect
+    // no signal: remember a push is owed — the app flushes on reconnect.
+    // 401 is NOT a network error — the user must sign in again, retrying
+    // won't help, so it must not flip `pending`.
     if (isNetworkError(e)) setMeta({ pending: true, err: 'offline' });
     throw e;
   }
@@ -98,10 +126,12 @@ export async function pushBackup(stateObj, key) {
 
 export async function pullBackup(key) {
   const r = await fetch('/api/sync/blob' + slotQS());
+  if (r.status === 401) throw new Error('Session expired — sign in again to restore your backup.');
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.message || 'Could not reach the backup.');
   if (!j.blob) throw new Error('No backup found yet — turn on backup on your main phone first.');
   const state = await decryptState(j.blob, key);
+  setMeta({ base: j.updatedAt });
   return { state, updatedAt: j.updatedAt };
 }
 

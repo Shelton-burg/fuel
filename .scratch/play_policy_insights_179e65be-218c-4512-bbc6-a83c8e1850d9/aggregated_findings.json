@@ -1,0 +1,249 @@
+{
+    "findings": [
+        {
+            "psl_constant": "FILES_AND_DOCS",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/analytics.js",
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/js/autobak.js"
+            ],
+            "evidence": "localStorage/sessionStorage usages hold the app's own state (food/workout logs, settings) and an analytics session-dedupe flag; no user files/documents are read or written (no file picker, no directory access; progress photos live in IndexedDB photos.js). Nothing matching the FILES_AND_DOCS semantics leaves the device.",
+            "recommendation": "None \u2014 declare nothing for files/documents. Keep photos on-device only.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_1.json",
+            "finding_id": "1"
+        },
+        {
+            "psl_constant": "USER_ACCOUNT",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/boot.js",
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/js/analytics.js"
+            ],
+            "evidence": "boot.js POSTs {email,password} to /api/auth/register|login on the user's tap; the server (first party, https://fuel-c6if.onrender.com) stores the account and sets the fuel_sess cookie. Account id + email are transmitted only on user-initiated auth flows.",
+            "recommendation": "Declare 'Email address' and 'Name' under Data collected (Personal info) in the Play Data Safety form; mark 'Not shared', encrypted in transit, and note account deletion is available in-app.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (account login + encrypted sync)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_1.json",
+            "finding_id": "2"
+        },
+        {
+            "psl_constant": "MUSIC",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only) \u2014 false positive pruned",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/java/com/fueltracker/app/MainActivity.java",
+                "android/app/src/main/assets/public/res/values/strings.xml"
+            ],
+            "evidence": "The 'track' pattern matches words like 'tracker'/'tracking'/'streak' in UI copy and the app title \u2014 no music files, audio APIs, MediaPlayer or storage of audio are present. Semantic grounding: not MUSIC.",
+            "recommendation": "None \u2014 no music data is handled.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_2.json",
+            "finding_id": "3"
+        },
+        {
+            "psl_constant": "EMAIL",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/boot.js",
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/js/store.js"
+            ],
+            "evidence": "boot.js reads the email from the login/register form and POSTs it to /api/auth/login|register (first-party server); the session cookie identifies the account thereafter. store.js keeps the account email in local app state only.",
+            "recommendation": "Declare 'Email address' as Collected (Personal info) \u2014 Not shared, encrypted in transit, deletion available in-app.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (account login + reset email)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_2.json",
+            "finding_id": "4"
+        },
+        {
+            "psl_constant": "IN_APP_SEARCH_HISTORY",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/off.js"
+            ],
+            "evidence": "Food-search queries are sent to the first-party proxy /api/search?q= (required to answer the search \u2014 the OFF backend is CORS-blocked for browsers). A 20-entry recent-query cache is in-memory only. The transfer only happens when the user types a search.",
+            "recommendation": "Declare search terms under 'Personal info - other' as Collected (App functionality), Not shared, encrypted in transit.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (food search)",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_3.json",
+            "finding_id": "5"
+        },
+        {
+            "psl_constant": "PHOTOS",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/photos.js"
+            ],
+            "evidence": "Progress photos are read via image/* input and stored in IndexedDB 'fuel-photos' on-device only; no upload path exists in photos.js. The label-scan camera flow is not enabled in this build (no CAMERA permission declared in the manifest).",
+            "recommendation": "If a future release enables label photos, declare Photos as Collected (user-initiated, app functionality). Not required for v1.0.0.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_3.json",
+            "finding_id": "6"
+        },
+        {
+            "psl_constant": "PERSONAL_INFO_OTHER",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection (E2EE sync) \u2014 declare under Health & fitness in the Data Safety form",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/js/store.js"
+            ],
+            "evidence": "The body profile (age/sex for calorie maths) is stored locally and only leaves the device inside the AES-256-GCM encrypted sync blob (PBKDF2 150k, user-chosen key; opt-in cloud backup) \u2014 the developer cannot read it (E2EE exemption).",
+            "recommendation": "Covered by the Health & fitness declaration in the Data Safety form; mark sync data encrypted (it is, client-side) and note deletion wipes the blob.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (encrypted cloud backup)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_3.json",
+            "finding_id": "7"
+        },
+        {
+            "psl_constant": "PERSONAL_INFO_OTHER",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection (E2EE sync) \u2014 declare under Health & fitness in the Data Safety form",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "www/js/app.js"
+            ],
+            "evidence": "Profile fields used for calorie/BMR maths are kept on-device and only transmitted inside the client-encrypted, opt-in sync blob (see sync.js encryptState - AES-GCM/PBKDF2). E2EE exemption applies; server holds ciphertext only.",
+            "recommendation": "Keep the Health & fitness + Personal info declarations in the Data Safety form; no separate action needed.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (encrypted cloud backup)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "8"
+        },
+        {
+            "psl_constant": "OTHER_APP_PERFORMANCE",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/sync.js"
+            ],
+            "evidence": "sync_failed is a local error-code label on sync responses; no performance/diagnostic telemetry is transmitted. Analytics (analytics.js) sends only allowlisted feature-event NAMES (e.g. app_open), never performance payloads, to the first-party server.",
+            "recommendation": "None.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "9"
+        },
+        {
+            "psl_constant": "FITNESS",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/train.js"
+            ],
+            "evidence": "Workout/session data is sent to the first-party server on user-initiated coach calls (coachPayload carries session aggregates so the AI can answer) and inside the encrypted opt-in sync blob. Never sent in the background.",
+            "recommendation": "Declare 'Health & fitness - Fitness' as Collected (App functionality), Not shared, encrypted in transit; deletion available via Settings > Account.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (coaching + encrypted sync)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "10"
+        },
+        {
+            "psl_constant": "WEB_BROWSING_HISTORY",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/res/layout/activity_main.xml"
+            ],
+            "evidence": "The WebView (activity_main.xml) renders the bundled local app assets (https://localhost origin) plus first-party API calls; it does not browse the open web and no browsing history is captured or transmitted.",
+            "recommendation": "None.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "11"
+        },
+        {
+            "policy_id": "login_credentials",
+            "issue_summary": "Login wall detected \u2014 submit reviewer demo credentials in Play Console",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/boot.js",
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/js/analytics.js"
+            ],
+            "evidence": "boot.js renders a sign-in/register gate before any app data is shown and /api/auth/me rejects anonymous sessions (401). Features behind auth: logs, coach, sync, analytics events.",
+            "recommendation": "In Play Console > App content > App access: choose 'Some functionality is restricted' and provide a non-expiring reviewer account (dedicated test account, never a real user's) plus the account-deletion URL https://fuel-c6if.onrender.com/delete-account.",
+            "worker_file": "worker_user_account.json",
+            "finding_id": "12"
+        },
+        {
+            "policy_id": "account_deletion",
+            "issue_summary": "In-app account deletion implemented (compliant) \u2014 register the deletion URL in Play Console",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/assets/public/js/app.js",
+                "android/app/src/main/assets/public/delete-account.html"
+            ],
+            "evidence": "app.js wires btn-delete-account -> POST /api/auth/delete-account/request (emailed one-time token) -> /delete-account?token=... confirm page -> POST /api/auth/delete-account, which deletes the server-side user record, the synced blob and analytics (v62). Deletion is not a local-only clear.",
+            "recommendation": "In Play Console > App content > Data deletion: enter the web URL https://fuel-c6if.onrender.com/delete-account. Keep the in-app path discoverable under Settings > Account.",
+            "worker_file": "worker_user_account.json",
+            "finding_id": "13"
+        }
+    ]
+}

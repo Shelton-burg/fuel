@@ -1,0 +1,18 @@
+{
+    "key_files": {
+        "gradles": [
+            "C:\\Users\\shelt\\fuel-android\\android\\build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor.settings.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\settings.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\variables.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\capacitor.build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\build.gradle",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\cordova.variables.gradle"
+        ],
+        "manifests": [
+            "C:\\Users\\shelt\\fuel-android\\android\\app\\src\\main\\AndroidManifest.xml",
+            "C:\\Users\\shelt\\fuel-android\\android\\capacitor-cordova-android-plugins\\src\\main\\AndroidManifest.xml"
+        ]
+    }
+}

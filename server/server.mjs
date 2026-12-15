@@ -552,7 +552,10 @@ const deleteLimiter = AUTH.rateLimit('delete', 10, 60 * 60 * 1000);
 app.post('/api/auth/delete-account/request', AUTH.requireUser, deleteReqLimiter, async (req, res) => {
   try {
     const token = AUTH.makeDeleteToken(req.user.id);
-    const base = process.env.FUEL_BASE_URL || `https://${req.get('host')}`;
+    // Never build links from req.get('host') — the Host header is
+    // attacker-controlled and a poisoned link would send the signed one-time
+    // deletion token to the attacker's server.
+    const base = process.env.FUEL_BASE_URL || 'https://fuel-c6if.onrender.com';
     const link = `${base}/delete-account?token=${encodeURIComponent(token)}`;
     const { text, html } = deleteEmail({ link });
     const sent = await sendMail({ to: req.user.email, subject: 'Delete your FUEL account', text, html });
@@ -601,14 +604,15 @@ app.get('/api/sync/blob', AUTH.requireUser, async (req, res) => {
 app.post('/api/sync/blob', AUTH.requireUser, async (req, res) => {
   try {
     if (!syncConfigured()) return res.status(503).json({ error: 'sync_not_configured', message: 'Cloud backup is not configured on the server yet.' });
-    const { blob, keyHash } = req.body || {};
+    const { blob, keyHash, base } = req.body || {};
     if (typeof blob !== 'string' || !blob) return res.status(400).json({ error: 'no_blob' });
     if (blob.length > 2_500_000) return res.status(413).json({ error: 'too_large' });
     if (typeof keyHash !== 'string' || !/^[0-9a-f]{64}$/.test(keyHash)) return res.status(400).json({ error: 'bad_keyhash' });
-    const out = await writeSync(blob, keyHash, slotOf(req));
+    const out = await writeSync(blob, keyHash, slotOf(req), typeof base === 'number' ? base : null);
     res.json({ ok: true, updatedAt: out.updatedAt });
   } catch (e) {
     if (e.message === 'key_mismatch') return res.status(403).json({ error: 'key_mismatch', message: 'This backup slot already holds a backup made with a different sync key.' });
+    if (e.message === 'sync_conflict') return res.status(409).json({ error: 'sync_conflict', message: 'This device is out of date with the cloud backup — restore from the cloud first, then back up again.' });
     console.error('[sync-write]', e.detail || e.message);
     res.status(502).json({ error: 'sync_failed', message: 'Backup failed — try again in a minute.' });
   }

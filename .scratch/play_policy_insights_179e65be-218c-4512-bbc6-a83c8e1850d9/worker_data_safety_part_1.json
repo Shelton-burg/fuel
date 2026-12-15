@@ -1,0 +1,43 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "FILES_AND_DOCS",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/analytics.js",
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/js/autobak.js"
+      ],
+      "evidence": "localStorage/sessionStorage usages hold the app's own state (food/workout logs, settings) and an analytics session-dedupe flag; no user files/documents are read or written (no file picker, no directory access; progress photos live in IndexedDB photos.js). Nothing matching the FILES_AND_DOCS semantics leaves the device.",
+      "recommendation": "None \u2014 declare nothing for files/documents. Keep photos on-device only.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "USER_ACCOUNT",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection \u2014 must be declared in the Play Store Data Safety form",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/boot.js",
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/js/analytics.js"
+      ],
+      "evidence": "boot.js POSTs {email,password} to /api/auth/register|login on the user's tap; the server (first party, https://fuel-c6if.onrender.com) stores the account and sets the fuel_sess cookie. Account id + email are transmitted only on user-initiated auth flows.",
+      "recommendation": "Declare 'Email address' and 'Name' under Data collected (Personal info) in the Play Data Safety form; mark 'Not shared', encrypted in transit, and note account deletion is available in-app.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (account login + encrypted sync)",
+      "linked_to_user": true
+    }
+  ]
+}

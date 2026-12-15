@@ -1,0 +1,28 @@
+{
+  "domain": "User Account and Identity",
+  "findings": [
+    {
+      "policy_id": "login_credentials",
+      "issue_summary": "Login wall detected \u2014 submit reviewer demo credentials in Play Console",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/boot.js",
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/js/analytics.js"
+      ],
+      "evidence": "boot.js renders a sign-in/register gate before any app data is shown and /api/auth/me rejects anonymous sessions (401). Features behind auth: logs, coach, sync, analytics events.",
+      "recommendation": "In Play Console > App content > App access: choose 'Some functionality is restricted' and provide a non-expiring reviewer account (dedicated test account, never a real user's) plus the account-deletion URL https://fuel-c6if.onrender.com/delete-account."
+    },
+    {
+      "policy_id": "account_deletion",
+      "issue_summary": "In-app account deletion implemented (compliant) \u2014 register the deletion URL in Play Console",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/assets/public/js/app.js",
+        "android/app/src/main/assets/public/delete-account.html"
+      ],
+      "evidence": "app.js wires btn-delete-account -> POST /api/auth/delete-account/request (emailed one-time token) -> /delete-account?token=... confirm page -> POST /api/auth/delete-account, which deletes the server-side user record, the synced blob and analytics (v62). Deletion is not a local-only clear.",
+      "recommendation": "In Play Console > App content > Data deletion: enter the web URL https://fuel-c6if.onrender.com/delete-account. Keep the in-app path discoverable under Settings > Account."
+    }
+  ]
+}
