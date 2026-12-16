@@ -51,7 +51,7 @@ let fastSelPreset = '16:8';
 let fastTimer = null;
 let foodCat = 'all'; // v59 — food section category filter
 
-const APP_BUILD = 'v73';
+const APP_BUILD = 'v74';
 
 /* ── FUEL Pro entitlement (v67) ─────────────────────────────────────────
    plan arrives on /api/auth/me + the login/register responses
@@ -1614,7 +1614,13 @@ function captureLabel() {
     if (!file) return;
     const dataUrl = await downscale(file, 1400, 0.84);
     if (!dataUrl) { toast("That image didn't load — try another"); return; }
-    labelReviewModal(dataUrl);
+    // v74 — crop step: frame just the nutrition panel so the AI only reads it
+    const picked = await cropImage(dataUrl, {
+      title: 'Frame the nutrition panel',
+      hint: "Drag the box to cover just the nutrition panel. I'll only read what's inside it.",
+    });
+    if (!picked) return; // cancelled the crop step
+    labelReviewModal(picked.dataUrl);
   });
   inp.click();
 }
@@ -1629,7 +1635,13 @@ function capturePlate() {
     if (!file) return;
     const dataUrl = await downscale(file, 1400, 0.84);
     if (!dataUrl) { toast("That image didn't load — try another"); return; }
-    plateReviewModal(dataUrl);
+    // v74 — crop step: frame just the plate so the AI only reads it
+    const picked = await cropImage(dataUrl, {
+      title: 'Frame the plate',
+      hint: "Drag the box around your plate so I only read what's on it.",
+    });
+    if (!picked) return; // cancelled the crop step
+    plateReviewModal(picked.dataUrl);
   });
   inp.click();
 }
@@ -1753,6 +1765,132 @@ function downscale(file, maxSide, quality) {
     };
     img.onerror = () => { URL.revokeObjectURL(url); resolve(null); }; // corrupt file: settle, don't hang the capture
     img.src = url;
+  });
+}
+
+/* v74 — crop step between capture and AI read. The owner's photos kept
+   capturing shelf noise around the nutrition panel, so the AI read the wrong
+   things. This overlays a draggable/resizable amber box; the AI only sees
+   what's inside it. Resolves null on X (flow ends), else {dataUrl, cropped}. */
+function cropImage(dataUrl, opts = {}) {
+  return new Promise((resolve) => {
+    const { wrap, close } = openModal(`
+      <div class="modal-head">
+        <button class="icon-btn" data-close type="button"><svg><use href="#i-x"/></svg></button>
+        <div class="modal-title">${opts.title || 'Frame what I should read'}</div>
+      </div>
+      <p class="muted sm crop-hint">${opts.hint || "Drag the box to frame what I should read. I'll only look inside it."}</p>
+      <div class="crop-stage" data-stage>
+        <img src="${dataUrl}" alt="" data-cropimg draggable="false">
+        <div class="crop-box" data-box>
+          <span class="crop-handle nw" data-h="nw"></span>
+          <span class="crop-handle ne" data-h="ne"></span>
+          <span class="crop-handle sw" data-h="sw"></span>
+          <span class="crop-handle se" data-h="se"></span>
+        </div>
+      </div>
+      <div class="label-actions crop-actions">
+        <button class="btn primary" data-read type="button">Read cropped area</button>
+        <button class="btn ghost" data-full type="button">Use whole photo</button>
+      </div>
+    `);
+
+    const stage = $('[data-stage]', wrap);
+    const img = $('[data-cropimg]', wrap);
+    const box = $('[data-box]', wrap);
+    const MIN = 48; // px minimum crop box
+
+    // image display rect in stage coordinates
+    const imgRect = () => {
+      const ir = img.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      return { dx: ir.left - sr.left, dy: ir.top - sr.top, dw: ir.width, dh: ir.height };
+    };
+
+    let rect = { x: 0, y: 0, w: 0, h: 0 };
+    const paint = () => {
+      box.style.left = rect.x + 'px';
+      box.style.top = rect.y + 'px';
+      box.style.width = rect.w + 'px';
+      box.style.height = rect.h + 'px';
+    };
+    const clamp = (r) => {
+      const ib = imgRect();
+      r.w = Math.min(r.w, ib.dw); r.h = Math.min(r.h, ib.dh);
+      r.x = Math.max(ib.dx, Math.min(r.x, ib.dx + ib.dw - r.w));
+      r.y = Math.max(ib.dy, Math.min(r.y, ib.dy + ib.dh - r.h));
+      return r;
+    };
+    // default box = centred 60% × 70% once the image has laid out
+    const setDefault = () => {
+      const ib = imgRect();
+      if (ib.dw < 10) { requestAnimationFrame(setDefault); return; }
+      rect = clamp({
+        x: ib.dx + ib.dw * 0.2, y: ib.dy + ib.dh * 0.15,
+        w: ib.dw * 0.6, h: ib.dh * 0.7,
+      });
+      paint();
+    };
+    img.complete ? requestAnimationFrame(setDefault) : (img.onload = () => requestAnimationFrame(setDefault));
+
+    // drag / resize with pointer events (touch + mouse)
+    let drag = null; // {mode:'move'|'nw'|'ne'|'sw'|'se', px, py, r0}
+    const startDrag = (e, mode) => {
+      e.preventDefault();
+      drag = { mode, px: e.clientX, py: e.clientY, r0: { ...rect } };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    };
+    const moveDrag = (e) => {
+      if (!drag) return;
+      const dxp = e.clientX - drag.px;
+      const dyp = e.clientY - drag.py;
+      if (drag.mode === 'move') {
+        rect = clamp({ x: drag.r0.x + dxp, y: drag.r0.y + dyp, w: drag.r0.w, h: drag.r0.h });
+      } else {
+        const r = { ...drag.r0 };
+        const right = r.x + r.w, bottom = r.y + r.h;
+        if (drag.mode.includes('w')) { const nx = Math.min(drag.r0.x + dxp, right - MIN); r.w = right - nx; r.x = nx; }
+        if (drag.mode.includes('e')) { r.w = Math.max(MIN, drag.r0.w + dxp); }
+        if (drag.mode.includes('n')) { const ny = Math.min(drag.r0.y + dyp, bottom - MIN); r.h = bottom - ny; r.y = ny; }
+        if (drag.mode.includes('s')) { r.h = Math.max(MIN, drag.r0.h + dyp); }
+        rect = clamp(r);
+      }
+      paint();
+    };
+    const endDrag = () => { drag = null; };
+    box.addEventListener('pointerdown', (e) => {
+      if (e.target !== box) return; // presses on the corner handles resize, not move
+      startDrag(e, 'move');
+    });
+    box.addEventListener('pointermove', moveDrag);
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+    wrap.querySelectorAll('[data-h]').forEach((h) => {
+      h.addEventListener('pointerdown', (e) => startDrag(e, h.dataset.h));
+      h.addEventListener('pointermove', moveDrag);
+      h.addEventListener('pointerup', endDrag);
+      h.addEventListener('pointercancel', endDrag);
+    });
+
+    const read = (mode) => {
+      if (mode === 'full') { close(); resolve({ dataUrl, cropped: false }); return; }
+      const ib = imgRect();
+      const scale = img.naturalWidth / ib.dw;
+      const sx = Math.round((rect.x - ib.dx) * scale);
+      const sy = Math.round((rect.y - ib.dy) * scale);
+      const sw = Math.round(rect.w * scale);
+      const sh = Math.round(rect.h * scale);
+      if (sw < 8 || sh < 8) { close(); resolve({ dataUrl, cropped: false }); return; } // degenerate box → whole photo
+      const c = document.createElement('canvas');
+      c.width = sw; c.height = sh;
+      c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      close();
+      resolve({ dataUrl: c.toDataURL('image/jpeg', 0.9), cropped: true });
+    };
+    $('[data-read]', wrap).addEventListener('click', () => read('crop'));
+    $('[data-full]', wrap).addEventListener('click', () => read('full'));
+    // X closes the modal AND ends the flow (no AI call)
+    $('[data-close]', wrap).addEventListener('click', () => { close(); resolve(null); });
   });
 }
 

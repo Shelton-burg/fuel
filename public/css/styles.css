@@ -695,6 +695,25 @@ svg.sm { width:14px; height:14px; }
 .photo-frame img { width:100%; display:block; max-height:44dvh; object-fit:contain; }
 .photo-scanline { position:absolute; left:0; right:0; height:3px; top:0; background:linear-gradient(90deg, transparent, rgba(139,124,255,.9), transparent); filter:drop-shadow(0 0 8px rgba(139,124,255,.8)); animation:scanline 1.8s ease-in-out infinite; }
 @keyframes scanline { 0%,100% { top:4%; } 50% { top:94%; } }
+/* v74 — crop step (label + plate photos): draggable amber box over the photo */
+.crop-hint { margin:0 0 10px; line-height:1.45; }
+.crop-stage { position:relative; width:100%; overflow:hidden; border-radius:var(--r-md); background:#000; border:1px solid var(--line-2); }
+.crop-stage img { display:block; width:100%; max-height:46dvh; object-fit:contain; }
+.crop-box {
+  position:absolute; border:2px solid var(--amber); border-radius:6px;
+  background:color-mix(in srgb, var(--amber) 12%, transparent);
+  box-shadow:0 0 0 9999px rgba(0,0,0,.55);
+  touch-action:none; cursor:move;
+}
+.crop-handle {
+  position:absolute; width:22px; height:22px; border:2px solid var(--amber);
+  background:var(--panel); border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+.crop-handle.nw { top:-11px; left:-11px; cursor:nwse-resize; }
+.crop-handle.ne { top:-11px; right:-11px; cursor:nesw-resize; }
+.crop-handle.sw { bottom:-11px; left:-11px; cursor:nesw-resize; }
+.crop-handle.se { bottom:-11px; right:-11px; cursor:nwse-resize; }
+.crop-actions { margin-top:12px; }
 .ai-status { display:flex; align-items:center; gap:11px; padding:14px; background:rgba(139,124,255,.1); border:1px solid rgba(139,124,255,.25); border-radius:var(--r-md); margin-bottom:14px; font-size:13.5px; }
 .spinner { width:18px; height:18px; border-radius:50%; border:2px solid rgba(139,124,255,.3); border-top-color:var(--violet); animation:spin .8s linear infinite; flex:0 0 auto; }
 @keyframes spin { to { transform:rotate(360deg); } }
